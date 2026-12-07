@@ -131,6 +131,34 @@ def load_mapping(path):
                        v=g(r, "pvi") or "Chưa xác định")
     return m
 
+def load_history(path):
+    """Sheet 'Lich_su_dieu_chinh' của file mapping: {mã điểm: (đơn vị cũ, đơn vị mới, ngày áp dụng)}.
+    Đơn cấp TRƯỚC ngày áp dụng tính cho đơn vị cũ, từ ngày áp dụng tính cho đơn vị mới."""
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = next((w for w in wb.worksheets if norm(w.title).replace(" ", "_") in ("lich_su_dieu_chinh", "lịch_sử_điều_chỉnh")), None)
+    if ws is None:
+        return {}
+    rows = list(ws.iter_rows(values_only=True))
+    if not rows:
+        return {}
+    H0 = [norm(v) for v in rows[0]]
+    def col(*keys):
+        return next((j for j, h in enumerate(H0) if h and any(k in h for k in keys)), None)
+    jc, jo, jn, jd = col("mã điểm", "mã cn", "branch"), col("đơn vị cũ"), col("đơn vị mới"), col("áp dụng", "ngày")
+    if None in (jc, jo, jn, jd):
+        return {}
+    h = {}
+    for r in rows[1:]:
+        if not r or not r[jc]:
+            continue
+        d = to_date(r[jd])
+        if not d:
+            continue
+        code = str(r[jc]).strip().upper()
+        if code not in h or d >= h[code][2]:
+            h[code] = (str(r[jo] or "").strip(), str(r[jn] or "").strip(), d)
+    return h
+
 # ---------------------------------------------------------------- báo cáo BH PVI
 def load_report(path):
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
@@ -305,6 +333,17 @@ def main():
     print(f"• Báo cáo BH PVI : {os.path.basename(rfile)}")
     print(f"• Mapping        : {os.path.basename(mfile)}")
     M = load_mapping(mfile)
+    H = load_history(mfile)
+    if H:
+        print(f"• Lịch sử điều chỉnh: {len(H)} điểm đổi đơn vị — đơn cấp trước ngày áp dụng tính cho đơn vị cũ")
+    def unit_at(code, d):
+        rec = M.get(code)
+        if not rec:
+            return ""
+        h = H.get(code)
+        if h and d and d < h[2] and h[0]:
+            return h[0]
+        return rec["v"]
     allrecs = load_report(rfile)
     start = dt.date.fromisoformat(CONFIG["start"])
     kw = CONFIG["channel_keyword"].lower()
@@ -341,7 +380,9 @@ def main():
         if not rec:
             u = unmapped[x["bank"] or "(trống)"]; u[0] += 1 if new else 0; u[1] += x["fee"]
             continue
-        z = pts.setdefault(rec["c"], dict(n=0, p=0.0, m={}, last=None, first=None, w=[0, 0.0], y=[0, 0.0]))
+        hh = H.get(rec["c"])
+        seg = "old" if hh and hh[0] and x["issued"] < hh[2] else "cur"
+        z = pts.setdefault((rec["c"], seg), dict(n=0, p=0.0, m={}, last=None, first=None, w=[0, 0.0], y=[0, 0.0]))
         z["n"] += 1 if new else 0
         if x["issued"] > rdate - dt.timedelta(days=7):          # 7 ngày gần nhất (gồm ngày số liệu)
             z["w"][0] += 1 if new else 0; z["w"][1] += x["fee"]
@@ -364,7 +405,14 @@ def main():
 
     points = []
     for code, rec in M.items():
-        z = pts.get(code)
+        zo = pts.get((code, "old"))
+        if zo and (zo["n"] or zo["p"]):                     # phần doanh thu trước ngày điều chỉnh → đơn vị cũ
+            hh = H[code]
+            points.append(dict(c=code, n=f"{rec['n']} (đến {(hh[2] - dt.timedelta(days=1)):%d/%m})", k=rec["k"], r=rec["r"], vg=rec["vg"],
+                               v=hh[0], pr=rec["p"], hist=True, pn=zo["n"], p=round(zo["p"]),
+                               m={k: [v[0], round(v[1])] for k, v in zo["m"].items()}, last=zo["last"], first=zo["first"],
+                               w=[zo["w"][0], round(zo["w"][1])], y=[zo["y"][0], round(zo["y"][1])]))
+        z = pts.get((code, "cur"))
         # House Hold: chỉ đưa vào danh sách khi đã phát sinh đơn (không tính vào điểm "chưa có đơn", độ phủ)
         if rec["k"] == "HHB" and not (z and z["n"]):
             continue
@@ -403,9 +451,9 @@ def main():
             e["fee"] += x["fee"]
         name = lambda c: (M.get(c) or {}).get("n", c)
         unit = lambda c: (M.get(c) or {}).get("v", "")
-        only_o = [dict(pol=k, d=v[0].isoformat() if v[0] else None, c=v[1], n=name(v[1]), v=unit(v[1]), fee=round(v[2] / 1.1))
+        only_o = [dict(pol=k, d=v[0].isoformat() if v[0] else None, c=v[1], n=name(v[1]), v=unit_at(v[1], v[0]) or unit(v[1]), fee=round(v[2] / 1.1))
                   for k, v in O.items() if k not in pv and v[0] and start <= v[0] < rdate]
-        only_p = [dict(pol=k, d=e["d"].isoformat(), c=e["b"], n=name(e["b"]), v=unit(e["b"]), fee=round(e["fee"]))
+        only_p = [dict(pol=k, d=e["d"].isoformat(), c=e["b"], n=name(e["b"]), v=unit_at(e["b"], e["d"]) or unit(e["b"]), fee=round(e["fee"]))
                   for k, e in pv.items() if k not in O and omax and e["d"] <= omax]
         code_diff = [dict(pol=k, d=e["d"].isoformat(), c=e["b"], n=name(e["b"]), co=O[k][1], no=name(O[k][1]))
                      for k, e in pv.items() if k in O and O[k][1] and e["b"] and O[k][1] != e["b"]]
@@ -440,21 +488,26 @@ def main():
         last = months[-1]
         pack = lambda D: [dict(k=k, t=round(sum(v.values())), s={i: round(v.get(i, 0)) for i in insurers})
                           for k, v in sorted(D.items(), key=lambda kv: -sum(kv[1].values()))]
+        def month_end(mk):
+            y_, m_ = int(mk[:4]), int(mk[5:])
+            return dt.date(y_ + (m_ == 12), m_ % 12 + 1, 1) - dt.timedelta(days=1)
         def month_detail(mk):
+            me = TP[mk].get("upto") or month_end(mk)        # tháng chứa ngày điều chỉnh → đơn vị mới
             by_v, by_u, by_c = defaultdict(lambda: defaultdict(float)), defaultdict(lambda: defaultdict(float)), {}
             for code, (bname, vung, d) in TP[mk]["br"].items():
                 rec = M.get(code)
                 d = {i: v for i, v in d.items() if i in insurers}
                 for i, v in d.items():
                     by_v[((rec or {}).get("vg") or "Khác") if rec else "Chưa có trong mapping"][i] += v
-                    by_u[(rec or {}).get("v") or "Chưa có trong mapping"][i] += v
+                    by_u[unit_at(code, me) or "Chưa có trong mapping"][i] += v
                 by_c[code] = (bname, d)
             return by_v, by_u, by_c
         detail = {}
         for mk in months:                                   # chi tiết từng tháng → bộ lọc tháng trên Monitor
             bv, bu, bc = month_detail(mk)
+            me_ = TP[mk].get("upto") or month_end(mk)
             detail[mk] = dict(by_vung=pack(bv), by_unit=pack(bu),
-                              by_point=[dict(c=k, n=(M.get(k) or {}).get("n", bn), v=(M.get(k) or {}).get("v", ""),
+                              by_point=[dict(c=k, n=(M.get(k) or {}).get("n", bn), v=unit_at(k, me_),
                                              vg=((M.get(k) or {}).get("vg") or "Khác") if M.get(k) else "Chưa có trong mapping",
                                              t=round(sum(d.values())), pvi=round(d.get("BH PVI", 0)),
                                              s={i: round(x) for i, x in d.items() if x}) for k, (bn, d) in bc.items() if d])
@@ -503,7 +556,7 @@ def main():
                 a_ = agg_m[(ins, mk)]; a_[0] += 1; a_[1] += f
                 rec = M.get(r["bank"])
                 by_v[(rec or {}).get("vg") or r["vung"] or "Khác"][ins] += f
-                by_u[(rec or {}).get("v") or "Chưa có trong mapping"][ins] += f
+                by_u[unit_at(r["bank"], r["issued"]) or "Chưa có trong mapping"][ins] += f
                 by_c[r["bank"]][ins] += f
             insurers = sorted({k[0] for k in agg_m}, key=lambda s: (s != "BH PVI", -sum(v[1] for k, v in agg_m.items() if k[0] == s)))
             pack = lambda D: [dict(k=k, t=round(sum(v.values())), s={i: round(v.get(i, 0)) for i in insurers})

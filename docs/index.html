@@ -421,7 +421,7 @@ tbody tr{transition:background .15s}
 <div class="tip" id="tip"></div>
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-<script src="data.enc.js?v=20261204100104"></script>
+<script src="data.enc.js?v=20261207102013"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -534,7 +534,7 @@ function render(data){
 
   /* ---------- KPIs ---------- */
   const yIdx=days.length-2, y=days[yIdx]||days[days.length-1];
-  const act=P.filter(z=>z.pn>0).length;
+  const PN=P.filter(z=>!z.hist).length, act=new Set(P.filter(z=>z.pn>0).map(z=>z.c)).size;
   const mtd=days.filter(d=>d[0].slice(0,7)===curM), mtdN=mtd.reduce((s,d)=>s+d[1],0), mtdP=mtd.reduce((s,d)=>s+d[2],0);
   // cùng kỳ tháng trước (cùng số ngày)
   const prevM=(()=>{let y=+curM.slice(0,4), mo=+curM.slice(5)-1; if(!mo){mo=12;y--;} return y+'-'+String(mo).padStart(2,'0')})();
@@ -550,7 +550,7 @@ function render(data){
     const l='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
     return `<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${l} L100,30 L0,30 Z"/><path class="l" d="${l}"/></svg>`; };
   // điểm bán có đơn luỹ kế theo ngày (14 ngày)
-  const firsts=P.filter(z=>z.first).map(z=>z.first).sort();
+  const firsts=Object.values(P.filter(z=>z.first).reduce((m,z)=>{if(!m[z.c]||z.first<m[z.c])m[z.c]=z.first;return m;},{})).sort();
   const actOn=d=>firsts.filter(f=>f<=d).length;
   const last14=full.slice(-14).map(d=>d[0]);
   const newPts7=P.filter(z=>z.first&&ago(z.first)<=7);
@@ -559,10 +559,10 @@ function render(data){
     K({l:'HĐBH luỹ kế',v:vi(M.total_n),to:M.total_n,d:`TB 7 ngày qua ${avg7.toLocaleString('vi-VN',{maximumFractionDigits:1})} HĐ/ngày`,dl:dlt(sum(w1,1),sum(w0,1)),sp:full.slice(-14).map(d=>d[1])})+
     K({l:'Phí BH (100%, chưa VAT)',v:money(M.total_p),to:M.total_p,f:'m',d:`Phí BQ ${money(M.total_n?M.total_p/M.total_n:0)}/HĐBH`,dl:dlt(sum(w1,2),sum(w0,2)),sp:full.slice(-14).map(d=>d[2])})+
     K({l:`Phần BH PVI (${Math.round(share*100)}%)`,v:money(M.total_p*share),to:M.total_p*share,f:'m',d:`7 ngày qua: ${money(sum(w1,2)*share)}`,cls:'hl',sp:full.slice(-14).map(d=>d[2]*share)})+
-    K({l:'Điểm bán có đơn',v:`${act}/${P.length}`,d:`Độ phủ ${pctf(act/P.length)} · +${newPts7.length} điểm mới trong 7 ngày`,sp:last14.map(actOn)})+
+    K({l:'Điểm bán có đơn',v:`${act}/${PN}`,d:`Độ phủ ${pctf(act/PN)} · +${newPts7.length} điểm mới trong 7 ngày`,sp:last14.map(actOn)})+
     K({l:`Ngày ${ddmm(y[0])}`,v:`${vi(y[1])} HĐBH`,d:`${money(y[2])} · phần BH PVI ${money(y[2]*share)}`,dl:dlt(y[1],avg7,'so TB 7 ngày')})+
     K({l:`Tháng ${+curM.slice(5)} (đến ${ddmm(rd)})`,v:money(mtdP),to:mtdP,f:'m',d:`${vi(mtdN)} HĐBH`+(pmP?` · so cùng kỳ T${+prevM.slice(5)}`:''),dl:pmP?dlt(mtdP,pmP,'so cùng kỳ tháng trước'):''})+
-    K({l:'Điểm bán có đơn tháng này',v:vi(P.filter(z=>z.m[curM]).length),to:P.filter(z=>z.m[curM]).length,d:`Trên ${P.length} điểm trong mapping`})+
+    K({l:'Điểm bán có đơn tháng này',v:vi(new Set(P.filter(z=>z.m[curM]).map(z=>z.c)).size),to:new Set(P.filter(z=>z.m[curM]).map(z=>z.c)).size,d:`Trên ${PN} điểm trong mapping`})+
     K({l:`Điểm "ngủ" > ${M.stale_days} ngày`,v:vi(P.filter(z=>z.pn&&ago(z.last)>M.stale_days).length),d:`Đã có đơn nhưng lâu chưa có đơn mới`});
   // số chạy
   (function(){ const els=[...document.querySelectorAll('#kpis [data-to]')]; if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -638,7 +638,7 @@ function render(data){
 
   /* kind & region */
   function groupBy(key,label){
-    const g={}; let T=0; P.forEach(z=>{const k=z[key]||'Khác', [n,p]=pv(z,ovMo); const o=(g[k]=g[k]||{t:0,a:0,n:0,p:0}); o.t++; if(n) o.a++; o.n+=n; o.p+=p; T+=p;});
+    const g={}; let T=0; P.forEach(z=>{const k=z[key]||'Khác', [n,p]=pv(z,ovMo); const o=(g[k]=g[k]||{t:0,a:0,n:0,p:0}); if(!z.hist){o.t++; if(n) o.a++;} o.n+=n; o.p+=p; T+=p;});
     return Object.entries(g).sort((a,b)=>b[1].p-a[1].p).map(([k,o])=>`<tr><td>${esc(label?label(k):k)}</td><td class="r num">${o.a}/${o.t}</td><td class="r num">${vi(o.n)}</td><td class="r num">${money(o.p)}</td><td class="r num">${pctf(T?o.p/T:0)}</td></tr>`).join('');
   }
   const gh='<thead><tr><th></th><th class="r">Điểm có đơn</th><th class="r">HĐBH</th><th class="r">Phí 100%</th><th class="r">Tỷ trọng</th></tr></thead>';
@@ -655,7 +655,7 @@ function render(data){
   const UL0x=(()=>{const U={}; P.forEach(z=>{const o=(U[z.v]=U[z.v]||{v:z.v,p:0}); o.p+=z.p;}); return Object.values(U).sort((a,b)=>b.p-a.p);})();
   function drawUnits(){
     const mo=unMo, cmpM=mo?prevOf(mo):curM, cmpL=`Phí T${+cmpM.slice(5)}`;
-    const U={}; P.forEach(z=>{const [n,p]=pv(z,mo); const o=(U[z.v]=U[z.v]||{v:z.v,t:0,a:0,n:0,p:0,mp:0,cp:0,stale:0,last:null}); o.t++; if(n) o.a++; if(z.pn&&ago(z.last)>M.stale_days) o.stale++;
+    const U={}; P.forEach(z=>{const [n,p]=pv(z,mo); const o=(U[z.v]=U[z.v]||{v:z.v,t:0,a:0,n:0,p:0,mp:0,cp:0,stale:0,last:null}); if(!z.hist){o.t++; if(n) o.a++;} if(z.pn&&ago(z.last)>M.stale_days) o.stale++;
       o.n+=n; o.p+=p; if(z.m[curM]) o.mp+=z.m[curM][1]; if(mo&&z.m[cmpM]) o.cp+=z.m[cmpM][1]; if(z.last&&(!o.last||z.last>o.last)) o.last=z.last;});
     UL=Object.values(U).sort((a,b)=>b.p-a.p||a.v.localeCompare(b.v,'vi'));
     const sumU=UL.reduce((s,o)=>({t:s.t+o.t,a:s.a+o.a,n:s.n+o.n,p:s.p+o.p,mp:s.mp+o.mp,cp:s.cp+o.cp,stale:s.stale+o.stale}),{t:0,a:0,n:0,p:0,mp:0,cp:0,stale:0});
