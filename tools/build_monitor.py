@@ -74,8 +74,12 @@ def files(sub):
             if not os.path.basename(f).startswith("~$")]
 
 def latest(sub):
+    """File mới nhất: ưu tiên ngày ghi trên tên file (ddmmyyyy), không đọc được thì lấy ngày sửa file."""
     fs = files(sub)
-    return max(fs, key=os.path.getmtime) if fs else None
+    def k(f):
+        mt = os.path.getmtime(f)
+        return (file_date(f) or dt.date.fromtimestamp(mt), mt)
+    return max(fs, key=k) if fs else None
 
 def find_col(rows, *keys):
     keys = [norm(k) for k in keys]
@@ -320,6 +324,46 @@ def load_sme(path):
                 data.append(dict(i=ins_std(nm), m=f"{yr}-{mo:02d}", p=round(v)))
     return data
 
+def add_earlier(allrecs, rfile, start):
+    """Báo cáo BH PVI mới chỉ trích xuất từ 01/10 → bổ sung giai đoạn trước đó (21–30/09) từ báo cáo cũ
+    mới nhất còn chứa giai đoạn này. Kết quả được lưu đệm trong DuLieu/_cache_truoc_ky.json."""
+    dates = [x["issued"] for x in allrecs if x["issued"]]
+    if not dates:
+        return allrecs
+    cut = min(dates)
+    if cut <= start:
+        return allrecs
+    cache_f = os.path.join(DATA, "_cache_truoc_ky.json")
+    cands = sorted((f for f in files("input") if os.path.abspath(f) != os.path.abspath(rfile)),
+                   key=lambda f: (file_date(f) or dt.date.min, os.path.getmtime(f)), reverse=True)
+    try:
+        C = json.load(open(cache_f, encoding="utf-8"))
+    except Exception:
+        C = {}
+    def key(f):
+        return f"{os.path.basename(f)}|{int(os.path.getmtime(f))}|{cut.isoformat()}"
+    for f in cands:
+        k = key(f)
+        if k in C:
+            pre = C[k]
+        else:
+            try:
+                recs = load_report(f)
+            except (Exception, SystemExit):
+                continue
+            pre = [dict(x, issued=x["issued"].isoformat()) for x in recs if x["issued"] and start <= x["issued"] < cut]
+            C[k] = pre
+            try:
+                json.dump(C, open(cache_f, "w", encoding="utf-8"), ensure_ascii=False, default=str)
+            except Exception:
+                pass
+        if pre:
+            add = [dict(x, issued=dt.date.fromisoformat(x["issued"])) for x in pre]
+            print(f"• Bổ sung giai đoạn {start:%d/%m}–{cut - dt.timedelta(days=1):%d/%m} từ {os.path.basename(f)}: {len(add)} dòng")
+            return add + allrecs
+    print(f"  ⚠ Báo cáo mới chỉ có từ {cut:%d/%m}; không tìm thấy báo cáo cũ chứa giai đoạn trước đó")
+    return allrecs
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -345,6 +389,7 @@ def main():
             return h[0]
         return rec["v"]
     allrecs = load_report(rfile)
+    allrecs = add_earlier(allrecs, rfile, dt.date.fromisoformat(CONFIG["start"]))
     start = dt.date.fromisoformat(CONFIG["start"])
     kw = CONFIG["channel_keyword"].lower()
     recs = [x for x in allrecs if x["issued"] and x["issued"] >= start and (not x["channel"] or kw in x["channel"].lower())]
