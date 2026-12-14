@@ -35,6 +35,9 @@ if errorlevel 1 (
   exit /b 1
 )
 
+rem ---- trang gui Zalo mot cham (docs\tin_nhan.html): ma hoa tin nhan noi bo cua ngay
+%PY% tools\tin_nhan_web.py
+
 rem ---- tin nhan Zalo: ban noi bo chep vao clipboard, ban nhom chung mo bang Notepad
 rem (che do auto - chay theo lich: bo qua, tin nhan do TuDong\tu_dong.py gui cho anh)
 if /i "%1"=="auto" goto skipmsg
@@ -63,6 +66,7 @@ if errorlevel 1 (
 echo.
 echo [OK] Da day len GitHub. Trang se cap nhat sau khoang 1 phut:
 echo https://pvi-aviationdivision.github.io/OCARCARE_MONITOR/
+echo Trang gui Zalo mot cham: https://pvi-aviationdivision.github.io/OCARCARE_MONITOR/tin_nhan.html
 
 :end
 if "%1"=="" pause
