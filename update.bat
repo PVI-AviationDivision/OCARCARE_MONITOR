@@ -50,13 +50,15 @@ echo.
 
 git add docs tools *.bat README.md .gitignore
 git status --short | findstr /i ".xls matkhau data_kiemtra" && (echo [DUNG] Phat hien file khong duoc phep day len! & pause & exit /b 1)
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmm"') do set TS=%%i
 git diff --cached --quiet
-if not errorlevel 1 (
+if errorlevel 1 git commit -q -m "Cap nhat du lieu %TS%"
+rem ---- day len ca ban da commit nhung lan truoc day loi (mang chap chon)
+git status -sb | findstr /c:"ahead" >nul
+if errorlevel 1 (
   echo Khong co thay doi so voi lan cap nhat truoc.
   goto end
 )
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmm"') do set TS=%%i
-git commit -q -m "Cap nhat du lieu %TS%"
 git push -q
 if errorlevel 1 (
   echo [LOI] Day len GitHub that bai. Kiem tra mang / dang nhap GitHub.
