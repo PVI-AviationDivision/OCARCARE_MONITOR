@@ -16,6 +16,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OCARCARE">
 <meta name="application-name" content="OCARCARE">
+<meta property="og:title" content="OCARCARE Monitor">
+<meta property="og:description" content="Báo cáo vận hành hằng ngày OCARCARE · VPBank × OPES × BH PVI">
+<meta property="og:image" content="https://pvi-aviationdivision.github.io/OCARCARE_MONITOR/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -291,13 +296,89 @@ tbody tr{transition:background .15s}
 @media (max-width:600px){.srow,.srow.sz{grid-template-columns:minmax(0,1fr) auto 56px;gap:4px 10px}.srow .stack{grid-column:1/-1;grid-row:2}}
 @media (max-width:900px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.kpi .v{font-size:20px}.card{padding:14px}.tw{margin:0 -14px;padding:0 14px}}
+/* ---- v4: xu hướng, tỷ trọng, bản đồ, xếp hạng, điểm ngủ ---- */
+.row2.tr{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.trsum{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.55}
+.trsum b{color:var(--ink)}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--ink2);margin:0 0 6px}
+.lgd span{display:inline-flex;align-items:center;gap:6px}
+.lgd i{display:inline-block;width:18px;height:0;border-top:2.5px solid}
+.lgd i.ds{border-top-style:dashed}.lgd i.bx{height:10px;width:10px;border:0;border-radius:2px}
+.chart path.ln{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.gauge{display:flex;flex-direction:column;align-items:center}
+.gauge svg{width:100%;max-width:330px;height:auto;overflow:visible}
+.gauge text{font-family:inherit}
+.garc{stroke-dasharray:100;stroke-dashoffset:0;animation:garc 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes garc{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.gbig{font-size:34px;font-weight:800;letter-spacing:-.5px;fill:var(--ink)}
+.gsm{font-size:11px;fill:var(--ink3)}
+.glist{width:100%;display:grid;gap:6px;margin-top:6px;font-size:12.5px}
+.glist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.glist div:last-child{border:0}
+.glist b{font-variant-numeric:tabular-nums}
+.gsteps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.gsteps span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.gsteps span.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.mapw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.vmap{position:relative}
+.vmap svg{display:block;width:100%;height:auto;max-height:78vh}
+.vmap path.pv{stroke:var(--surface);stroke-width:.9;cursor:pointer;transition:fill .35s,opacity .2s}
+.vmap path.pv:hover{stroke:var(--ink);stroke-width:1.4}
+.vmap path.pv.sel{stroke:var(--accent);stroke-width:2.2}
+.vmap path.pv.dim{opacity:.35}
+.vmap text.ml{font-size:19px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.vmap text.il{font-size:19px;font-style:italic;fill:var(--ink3)}
+.vmap circle.is{fill:var(--ink3)}
+.vmap .mlg{position:absolute;top:4px;right:4px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+@media (max-width:600px){.vmap .mlg{position:static;margin-top:8px}}
+.mlg{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink2)}
+.mlg span{display:flex;align-items:center;gap:7px}
+.mlg i{width:16px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.mside h3{font-size:14px;margin:0 0 2px}
+.mside .sub{margin-bottom:8px}
+.mrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
+.mrow:hover{background:var(--surface2)}
+.mrow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .b{height:4px;border-radius:2px;background:var(--s1);margin-top:3px;opacity:.75}
+.mrow .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mrow .r small{display:block;font-weight:500;color:var(--ink3);font-size:11px}
+.mrow .k{color:var(--ink3);font-size:11px;text-align:right}
+.mtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mtools select{padding:6px 10px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2);font-size:12.5px;max-width:220px}
+.rk{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.rk small{font-size:10.5px;font-weight:700}
+.rk small.up{color:var(--good)}.rk small.dn{color:var(--bad)}.rk small.eq{color:var(--ink3)}
+.slp{border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden}
+.slp summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;background:var(--surface2);font-weight:600}
+.slp summary::-webkit-details-marker{display:none}
+.slp summary::before{content:'▸';color:var(--ink3);font-size:12px}
+.slp[open] summary::before{content:'▾'}
+.slp summary .sp{flex:1}
+.slp .btn{padding:5px 10px;font-size:12px}
+.slp table{font-size:12.5px}
+.btn.ok{border-color:var(--good);color:var(--good)}
+@media (max-width:900px){.row2.tr,.mapw{grid-template-columns:minmax(0,1fr)}}
+/* ảnh minh hoạ */
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;background:url(img/pattern.webp) 0 0/460px;opacity:.4;pointer-events:none;z-index:-1}
+:root[data-theme="dark"] body::before{opacity:.035;filter:invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{opacity:.035;filter:invert(1)}}
+.kic{width:20px;height:20px;object-fit:contain;vertical-align:-5px;margin-right:6px;opacity:.9}
+:root[data-theme="dark"] .kic{filter:invert(1) hue-rotate(180deg) brightness(1.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kic{filter:invert(1) hue-rotate(180deg) brightness(1.4)}}
+.h2ic{display:flex;align-items:center;gap:10px}
+.h2ic img{width:44px;height:44px;object-fit:contain;flex:none}
+.lockimg{width:64px;height:64px;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px #0006)}
+.gwin{width:100%;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.gwin img{display:block;width:100%;height:110px;object-fit:cover}
+.gwin div{padding:8px 10px;font-size:12.5px;background:var(--good-soft)}
 </style>
 </head>
 <body>
 <div id="gate">
   <div class="bgimg" id="gbg"></div><div class="grid-lines"></div><div class="road"></div><div class="road r2"></div>
   <form class="gbox" id="gform" autocomplete="on">
-    <img class="logo" src="favicon.svg" alt="OCARCARE">
+    <img class="lockimg" src="img/lock.webp" alt="" onerror="this.src='favicon.svg';this.className='logo'">
     <h1>OCARCARE Monitor</h1>
     <p>Báo cáo vận hành hằng ngày chương trình bảo hiểm vật chất xe ô tô OCARCARE.<br>Nhập mật khẩu được cung cấp để xem số liệu.</p>
     <div class="brandline"><span>VPBank</span><span>OPES</span><span>BH PVI</span></div>
@@ -332,6 +413,20 @@ tbody tr{transition:background .15s}
 <div class="mbar"><label for="ovM">Kỳ xem</label><select id="ovM"></select><span class="note">Áp dụng cho biểu đồ ngày, bảng tuần, loại điểm bán, miền. Thẻ số liệu và Điểm nhấn luôn tính theo ngày số liệu mới nhất.</span></div>
   <div class="card hi" id="hilite"></div>
   <div class="grid k4" id="kpis"></div>
+  <div class="row2 tr">
+    <div class="card">
+      <div class="hd"><div><h2>Xu hướng & mục tiêu</h2><div class="sub" id="trSub"></div></div>
+        <div class="mtools"><div class="seg" id="trMode"><button data-m="d" class="on">Theo ngày</button><button data-m="w">Theo tuần</button></div>
+        <div class="seg" id="trMet"><button data-m="p" class="on">Phí</button><button data-m="n">HĐBH</button></div></div></div>
+      <div class="lgd" id="trLg"></div>
+      <div class="chart" id="cTrend"></div>
+      <div class="trsum" id="trSum"></div>
+    </div>
+    <div class="card" id="gCard">
+      <h2><img class="kic" src="img/k-4.webp" alt="" onerror="this.remove()">Tỷ trọng BH PVI so với nhà đồng</h2><div class="sub" id="gSub"></div>
+      <div class="gauge" id="gShare"></div>
+    </div>
+  </div>
   <div class="row2">
     <div class="card">
       <div class="hd"><div><h2>Diễn biến theo ngày</h2><div class="sub" id="dSub"></div></div>
@@ -352,7 +447,31 @@ tbody tr{transition:background .15s}
 
 <section class="sec" id="un">
   <div class="shero"><div><h1>Đơn vị BH PVI</h1><p>Kết quả, độ phủ điểm bán và nhịp ra đơn của 16 đơn vị</p></div><img src="img/ic-2.webp" alt="" onerror="this.remove()"></div>
-  <div class="mbar"><label for="unM">Kỳ xem</label><select id="unM"></select><span class="note">Chọn tháng để xem HĐBH, phí và độ phủ điểm bán của riêng tháng đó.</span></div>
+  <div class="mbar"><label for="unM">Kỳ xem</label><select id="unM"></select><span class="note">Chọn tháng để xem HĐBH, phí và độ phủ điểm bán của riêng tháng đó (áp dụng cả bản đồ).</span></div>
+  <div class="card">
+    <div class="hd"><div><h2>Bản đồ doanh thu theo tỉnh</h2><div class="sub" id="mapSub"></div></div>
+      <div class="mtools"><select id="mapU" aria-label="Đơn vị BH PVI"></select>
+        <div class="seg" id="mapMet"><button data-m="p" class="on">Phí</button><button data-m="n">HĐBH</button><button data-m="a">Điểm có đơn</button></div></div></div>
+    <div class="mapw">
+      <div class="vmap" id="vmap"></div>
+      <div class="mside" id="mside"></div>
+    </div>
+  </div>
+  <div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="card">
+      <div class="hd"><div><h2>Xếp hạng 7 ngày</h2><div class="sub" id="rkSub"></div></div>
+        <button class="btn" data-csv="rank">⬇ CSV</button></div>
+      <div class="tw"><table id="tRank"></table></div>
+      <div class="note">Mũi tên cạnh thứ hạng: lên / xuống bao nhiêu bậc so với 7 ngày trước. "Chững lại" = phí giảm từ 20% trở lên.</div>
+    </div>
+    <div class="card">
+      <div class="hd"><div><h2 class="h2ic"><img src="img/sleep.webp" alt="" onerror="this.remove()">Điểm bán "ngủ" theo đơn vị <span class="cnt" id="slCnt">0</span></h2><div class="sub" id="slSub"></div></div>
+        <button class="btn" data-csv="stale">⬇ CSV</button></div>
+      <label class="chk" style="margin:0 0 4px"><input type="checkbox" id="slZero"> Gồm cả điểm chưa từng có đơn</label>
+      <div id="slBody"></div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="hd"><div><h2>Kết quả theo đơn vị BH PVI</h2><div class="sub">Bấm vào tên đơn vị để xem danh sách điểm bán</div></div>
       <button class="btn" data-csv="units">⬇ Tải Excel (CSV)</button></div>
@@ -421,7 +540,8 @@ tbody tr{transition:background .15s}
 <div class="tip" id="tip"></div>
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-<script src="data.enc.js?v=20261221091532"></script>
+<script src="vn_map.js"></script>
+<script src="data.enc.js?v=20261221135143"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -554,12 +674,12 @@ function render(data){
   const actOn=d=>firsts.filter(f=>f<=d).length;
   const last14=full.slice(-14).map(d=>d[0]);
   const newPts7=P.filter(z=>z.first&&ago(z.first)<=7);
-  const K=o=>`<div class="card kpi ${o.cls||''}"><div class="kt"><div class="l">${o.l}</div>${o.dl||''}</div><div class="v num"${o.to!=null?` data-to="${o.to}" data-f="${o.f||'n'}"`:''}>${o.v}</div><div class="d">${o.d}</div>${o.sp?spark(o.sp):''}</div>`;
+  const K=o=>`<div class="card kpi ${o.cls||''}"><div class="kt"><div class="l">${o.ic?`<img class="kic" src="img/k-${o.ic}.webp" alt="" onerror="this.remove()">`:''}${o.l}</div>${o.dl||''}</div><div class="v num"${o.to!=null?` data-to="${o.to}" data-f="${o.f||'n'}"`:''}>${o.v}</div><div class="d">${o.d}</div>${o.sp?spark(o.sp):''}</div>`;
   $('#kpis').innerHTML=
-    K({l:'HĐBH luỹ kế',v:vi(M.total_n),to:M.total_n,d:`TB 7 ngày qua ${avg7.toLocaleString('vi-VN',{maximumFractionDigits:1})} HĐ/ngày`,dl:dlt(sum(w1,1),sum(w0,1)),sp:full.slice(-14).map(d=>d[1])})+
-    K({l:'Phí BH (100%, chưa VAT)',v:money(M.total_p),to:M.total_p,f:'m',d:`Phí BQ ${money(M.total_n?M.total_p/M.total_n:0)}/HĐBH`,dl:dlt(sum(w1,2),sum(w0,2)),sp:full.slice(-14).map(d=>d[2])})+
+    K({ic:1,l:'HĐBH luỹ kế',v:vi(M.total_n),to:M.total_n,d:`TB 7 ngày qua ${avg7.toLocaleString('vi-VN',{maximumFractionDigits:1})} HĐ/ngày`,dl:dlt(sum(w1,1),sum(w0,1)),sp:full.slice(-14).map(d=>d[1])})+
+    K({ic:2,l:'Phí BH (100%, chưa VAT)',v:money(M.total_p),to:M.total_p,f:'m',d:`Phí BQ ${money(M.total_n?M.total_p/M.total_n:0)}/HĐBH`,dl:dlt(sum(w1,2),sum(w0,2)),sp:full.slice(-14).map(d=>d[2])})+
     K({l:`Phần BH PVI (${Math.round(share*100)}%)`,v:money(M.total_p*share),to:M.total_p*share,f:'m',d:`7 ngày qua: ${money(sum(w1,2)*share)}`,cls:'hl',sp:full.slice(-14).map(d=>d[2]*share)})+
-    K({l:'Điểm bán có đơn',v:`${act}/${PN}`,d:`Độ phủ ${pctf(act/PN)} · +${newPts7.length} điểm mới trong 7 ngày`,sp:last14.map(actOn)})+
+    K({ic:3,l:'Điểm bán có đơn',v:`${act}/${PN}`,d:`Độ phủ ${pctf(act/PN)} · +${newPts7.length} điểm mới trong 7 ngày`,sp:last14.map(actOn)})+
     K({l:`Ngày ${ddmm(y[0])}`,v:`${vi(y[1])} HĐBH`,d:`${money(y[2])} · phần BH PVI ${money(y[2]*share)}`,dl:dlt(y[1],avg7,'so TB 7 ngày')})+
     K({l:`Tháng ${+curM.slice(5)} (đến ${ddmm(rd)})`,v:money(mtdP),to:mtdP,f:'m',d:`${vi(mtdN)} HĐBH`+(pmP?` · so cùng kỳ T${+prevM.slice(5)}`:''),dl:pmP?dlt(mtdP,pmP,'so cùng kỳ tháng trước'):''})+
     K({l:'Điểm bán có đơn tháng này',v:vi(new Set(P.filter(z=>z.m[curM]).map(z=>z.c)).size),to:new Set(P.filter(z=>z.m[curM]).map(z=>z.c)).size,d:`Trên ${PN} điểm trong mapping`})+
@@ -649,6 +769,113 @@ function render(data){
   }
   mOpt('#ovM','Luỹ kế từ '+ddmmyy(M.start)); $('#ovM').onchange=e=>{ovMo=e.target.value; drawOv();}; drawOv();
 
+  /* ---------- xu hướng & mục tiêu ---------- */
+  (function(){
+    let trMode='d', trMet='p';
+    const fullD=days.filter(d=>d[0]<rd), lastFull=fullD.length?fullD[fullD.length-1][0]:null;
+    const dim=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+    const mSum=(m,i)=>days.filter(d=>d[0].slice(0,7)===m).reduce((s,d)=>s+d[i],0);
+    const tgtOf=(m,met)=>{ const mt=M.month_target||{}; if(met==='p'&&mt[m]) return {v:+mt[m],src:'đặt'}; const pm=prevOf(m); const v=months[pm]?mSum(pm,met==='p'?2:1):0;
+      return v?{v,src:'T'+(+pm.slice(5)),part:months[pm]&&months[pm].days<dim(pm)}:null; };
+    const fmt=v=>trMet==='p'?money(v):vi(Math.round(v))+' HĐ';
+    const axisF=v=>trMet==='p'?money(v).replace(' đ',''):vi(v);
+    const niceStep=mx=>{const raw=mx/4, p=Math.pow(10,Math.floor(Math.log10(raw||1))); return [1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw)};
+    function draw(){
+      const el=$('#cTrend'), W=Math.max(320,el.clientWidth||700), H=250, pl=52, pr=14, pt=14, pb=26, i=trMet==='p'?2:1;
+      let g='', lg='', sumTxt='';
+      if(trMode==='d'){
+        const cm=(lastFull||rd).slice(0,7), pm=prevOf(cm), nD=dim(cm), nP=dim(pm);
+        const cum=(m,upto)=>{const a=[]; let s=0; for(let d=1;d<=upto;d++){const k=m+'-'+String(d).padStart(2,'0'); const r=days.find(x=>x[0]===k); s+=r?r[i]:0; a.push(r||k<M.start?s:null);} return a;};
+        const dayNo_=lastFull&&lastFull.slice(0,7)===cm?+lastFull.slice(8):0;
+        const cur=cum(cm,dayNo_), prv=months[pm]?cum(pm,nP):[];
+        const T=tgtOf(cm,trMet), curV=dayNo_?cur[dayNo_-1]:0, fc=dayNo_?curV/dayNo_*nD:0;
+        const mx=Math.max(1,...cur.filter(v=>v!=null),...prv.filter(v=>v!=null),T?T.v:0,fc), step=niceStep(mx*1.05), top=Math.ceil(mx*1.05/step)*step;
+        const xv=d=>pl+(W-pl-pr)*(d-1)/(Math.max(nD,nP)-1), yv=v=>pt+(H-pt-pb)*(1-v/top);
+        for(let v=0;v<=top+1e-9;v+=step) g+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--grid)"/><text x="${pl-6}" y="${yv(v)+4}" text-anchor="end">${axisF(v)}</text>`;
+        [1,5,10,15,20,25,Math.max(nD,nP)].forEach(d=>g+=`<text x="${xv(d)}" y="${H-8}" text-anchor="middle">${d}</text>`);
+        const path=a=>{let s='',on=false; a.forEach((v,k)=>{if(v==null){on=false;return;} s+=(on?'L':'M')+xv(k+1).toFixed(1)+','+yv(v).toFixed(1); on=true;}); return s;};
+        if(T) g+=`<line x1="${xv(1)}" y1="${yv(T.v/nD)}" x2="${xv(nD)}" y2="${yv(T.v)}" stroke="var(--good)" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/><text x="${xv(nD)-2}" y="${yv(T.v)-6}" text-anchor="end" style="fill:var(--good);font-weight:700">Mục tiêu ${axisF(T.v)}</text>`;
+        if(prv.length) g+=`<path class="ln" d="${path(prv)}" stroke="var(--ink3)" stroke-dasharray="5 4" opacity=".8"/>`;
+        if(dayNo_&&dayNo_<nD) g+=`<line x1="${xv(dayNo_)}" y1="${yv(curV)}" x2="${xv(nD)}" y2="${yv(fc)}" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 4" opacity=".7"/><circle cx="${xv(nD)}" cy="${yv(fc)}" r="3.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>`;
+        g+=`<path class="ln" d="${path(cur)}" stroke="var(--accent)"/>`;
+        if(dayNo_) g+=`<circle cx="${xv(dayNo_)}" cy="${yv(curV)}" r="4.5" fill="var(--accent)"/><text class="vl" x="${xv(dayNo_)}" y="${yv(curV)-9}" text-anchor="middle" style="font-size:11px">${axisF(curV)}</text>`;
+        for(let d=1;d<=Math.max(nD,nP);d++) g+=`<rect class="hit" data-d="${d}" x="${xv(d)-(W-pl-pr)/Math.max(nD,nP)/2}" y="${pt}" width="${(W-pl-pr)/Math.max(nD,nP)}" height="${H-pt-pb}" fill="transparent"/>`;
+        lg=`<span><i style="border-color:var(--accent)"></i>T${+cm.slice(5)} luỹ kế</span>`+(prv.length?`<span><i class="ds" style="border-color:var(--ink3)"></i>T${+pm.slice(5)} luỹ kế</span>`:'')+(T?`<span><i class="ds" style="border-color:var(--good)"></i>Mục tiêu (${T.src==='đặt'?'đã đặt':'= cả T'+(+pm.slice(5))})</span>`:'')+(dayNo_&&dayNo_<nD?`<span><i class="ds" style="border-color:var(--accent);opacity:.7"></i>Dự báo theo nhịp hiện tại</span>`:'');
+        $('#trSub').textContent=`Cộng dồn theo ngày trong tháng · đến hết ${lastFull?ddmm(lastFull):'—'} (không tính ngày số liệu chưa đủ ngày)`;
+        const pSame=dayNo_&&prv[dayNo_-1]!=null?prv[dayNo_-1]:null;
+        if(dayNo_) sumTxt=`Đến hết ${ddmm(lastFull)}: <b>${fmt(curV)}</b>`+(T?` = <b>${pctf(curV/T.v,0)}</b> mục tiêu (đã qua ${pctf(dayNo_/nD,0)} số ngày)`:'')+
+          (pSame?` · cùng kỳ T${+pm.slice(5)}: ${fmt(pSame)} <span class="${curV>=pSame?'up':'dn'}">${curV>=pSame?'▲':'▼'} ${pctf(Math.abs(curV/pSame-1),0)}</span>`:'')+
+          (dayNo_<nD?`.<br>Giữ nhịp hiện tại, cả tháng ước đạt <b>${fmt(fc)}</b>`+(T?` (${pctf(fc/T.v,0)} mục tiêu${fc<T.v?`; cần bình quân <b>${fmt((T.v-curV)/(nD-dayNo_))}</b>/ngày từ nay để đạt`:''})`:'')+'.':'.')+
+          (T&&T.part?` <span class="note">T${+pm.slice(5)} chưa đủ tháng nên mục tiêu thấp hơn thực tế.</span>`:'');
+        el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Luỹ kế tháng so với tháng trước và mục tiêu">${g}</svg>`;
+        el.querySelectorAll('.hit').forEach(r=>{const h=e=>{const d=+r.dataset.d, a=cur[d-1], b=prv[d-1]; showTip(e,`<b>Ngày ${d}</b>`+(a!=null?`<br>T${+cm.slice(5)}: ${fmt(a)}`:'')+(b!=null?`<br>T${+pm.slice(5)}: ${fmt(b)}`:'')+(T&&d<=nD?`<br>Mục tiêu đến ngày ${d}: ${fmt(T.v/nD*d)}`:''));};
+          r.addEventListener('mousemove',h); r.addEventListener('mouseleave',softHide); r.addEventListener('click',e=>{e.stopPropagation(); h(e);});});
+      } else {
+        const W_=[]; days.forEach(d=>{const dt=pd(d[0]), wd=(dt.getDay()+6)%7; const st=new Date(dt); st.setDate(dt.getDate()-wd); const key=st.toISOString().slice(0,10);
+          let w=W_[W_.length-1]; if(!w||w.k!==key){w={k:key,a:d[0],b:d[0],v:0,nd:0}; W_.push(w);} w.b=d[0]; w.v+=d[i]; w.nd++;});
+        const ws=W_.slice(-12), n=ws.length;
+        const T=tgtOf(rd.slice(0,7),trMet), wt=T?T.v/dim(rd.slice(0,7))*7:0;
+        const mx=Math.max(1,...ws.map(w=>w.v),wt), step=niceStep(mx*1.1), top=Math.ceil(mx*1.12/step)*step;
+        const bw=(W-pl-pr)/n, yv=v=>pt+(H-pt-pb)*(1-v/top);
+        for(let v=0;v<=top+1e-9;v+=step) g+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--grid)"/><text x="${pl-6}" y="${yv(v)+4}" text-anchor="end">${axisF(v)}</text>`;
+        ws.forEach((w,k)=>{const x=pl+k*bw, run=w.b===rd&&pd(w.b).getDay()!==0, part=w.nd<7, ok=wt&&w.v>=wt;
+          g+=`<rect class="bar" style="animation-delay:${k*30}ms" x="${x+bw*.18}" y="${yv(w.v)}" width="${bw*.64}" height="${yv(0)-yv(w.v)}" rx="4" fill="${run||part?'var(--bar2)':ok?'var(--good)':'var(--bar)'}"/>`+
+            `<text class="vl" x="${x+bw/2}" y="${yv(w.v)-4}" text-anchor="middle">${trMet==='p'?(w.v/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2}):vi(w.v)}</text>`+
+            `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${ddmm(w.a)}</text><rect class="hit" data-k="${k}" x="${x}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent"/>`;});
+        if(wt) g+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(wt)}" y2="${yv(wt)}" stroke="var(--good)" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/><text x="${W-pr}" y="${yv(wt)-6}" text-anchor="end" style="fill:var(--good);font-weight:700">Mục tiêu tuần ${axisF(Math.round(wt))}</text>`;
+        lg=`<span><i class="bx" style="background:var(--bar)"></i>Tuần đủ 7 ngày</span>`+(wt?`<span><i class="bx" style="background:var(--good)"></i>Đạt mục tiêu tuần</span><span><i class="ds" style="border-color:var(--good)"></i>Mục tiêu tuần = mục tiêu T${+rd.slice(5,7)} ÷ ${dim(rd.slice(0,7))} ngày × 7</span>`:'')+`<span><i class="bx" style="background:var(--bar2)"></i>Tuần đang chạy / chưa đủ ngày</span>`;
+        $('#trSub').textContent=`12 tuần gần nhất · tuần từ thứ Hai`+(trMet==='p'?' · số trên cột: tỷ đồng':'');
+        const fw=ws.filter(w=>w.nd===7), lw=fw[fw.length-1], pw=fw[fw.length-2];
+        sumTxt=lw?`Tuần ${ddmm(lw.a)}–${ddmm(lw.b)}: <b>${fmt(lw.v)}</b>`+(pw?` · tuần trước ${fmt(pw.v)} <span class="${lw.v>=pw.v?'up':'dn'}">${lw.v>=pw.v?'▲':'▼'} ${pctf(Math.abs(lw.v/pw.v-1),0)}</span>`:'')+(wt?` · <b>${pctf(lw.v/wt,0)}</b> mục tiêu tuần`:'')+'.':'';
+        const el2=$('#cTrend'); el2.classList.add('anim');
+        el2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Phí theo tuần so với mục tiêu">${g}</svg>`;
+        el2.querySelectorAll('.hit').forEach(r=>{const h=e=>{const w=ws[+r.dataset.k]; showTip(e,`<b>${ddmm(w.a)} – ${ddmm(w.b)}</b>${w.nd<7?` (${w.nd} ngày)`:''}<br>${fmt(w.v)}`+(wt?`<br>${pctf(w.v/wt,0)} mục tiêu tuần`:''));};
+          r.addEventListener('mousemove',h); r.addEventListener('mouseleave',softHide); r.addEventListener('click',e=>{e.stopPropagation(); h(e);});});
+      }
+      $('#trLg').innerHTML=lg; $('#trSum').innerHTML=sumTxt;
+    }
+    const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); fn(b.dataset.m); draw();});
+    seg('#trMode',m=>trMode=m); seg('#trMet',m=>trMet=m);
+    draw(); const r0=window.__redraw; window.__redraw=()=>{r0&&r0(); draw();}; let rz2; addEventListener('resize',()=>{clearTimeout(rz2); rz2=setTimeout(draw,160)});
+  })();
+
+  /* ---------- đồng hồ tỷ trọng BH PVI ---------- */
+  (function(){
+    const N=D.nhadong, G=M.share_goal;
+    if(!N||!G||!N.months||!N.months.length){ $('#gCard').hidden=true; return; }
+    const tot=m=>N.monthly.filter(x=>x.m===m).reduce((s,x)=>s+x.p,0), pvi=m=>(N.monthly.find(x=>x.i==='BH PVI'&&x.m===m)||{p:0}).p;
+    const sh=m=>tot(m)?pvi(m)/tot(m):null;
+    const noHub=m=>{const d=N.detail&&N.detail[m]; if(!d||!d.by_vung) return null; const a=d.by_vung.filter(o=>o.k!=='Hub xe'); const t=a.reduce((s,o)=>s+o.t,0); return t?a.reduce((s,o)=>s+(o.s['BH PVI']||0),0)/t:null;};
+    const mm=N.months.filter(m=>sh(m)!=null&&pvi(m)>0), m=mm[mm.length-1], pm=mm[mm.length-2];
+    if(!m){ $('#gCard').hidden=true; return; }
+    const s=sh(m), PT=N.partial||{}, steps=G.steps||{}, stepNow=steps[m]??null, goal=G.goal;
+    const ML=k=>'T'+(+k.slice(5))+(k.slice(0,4)!==m.slice(0,4)?'/'+k.slice(0,4):'');
+    $('#gSub').textContent=`Theo file OPES ${N.file?'· '+N.file:''} · ${ML(m)}${PT[m]?' đến '+ddmm(PT[m]):''} · phí chưa VAT`;
+    const maxV=Math.max(.4,goal+.05), cx=160, cy=150, R=118, sw=22;
+    const P_=v=>{const a=Math.PI*(1-Math.min(v,maxV)/maxV); return [cx+R*Math.cos(a), cy-R*Math.sin(a)];};
+    const arc=(v0,v1)=>{const [x0,y0]=P_(v0),[x1,y1]=P_(v1); return `M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;};
+    const col=stepNow!=null?(s>=stepNow?'var(--good)':s>=stepNow-0.05?'var(--warn)':'var(--bad)'):(s>=goal?'var(--good)':'var(--warn)');
+    let g=`<path d="${arc(0,maxV)}" stroke="var(--grid)" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`+
+      `<path d="${arc(0,Math.max(.002,s))}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round" pathLength="100" class="garc"/>`;
+    for(let v=0;v<=maxV+1e-9;v+=.1){ if(Object.values(steps).some(t=>Math.abs(t-v)<.02)) continue; const [x,y]=P_(v), [x2,y2]=[cx+(R-sw/2-12)*Math.cos(Math.PI*(1-v/maxV)), cy-(R-sw/2-12)*Math.sin(Math.PI*(1-v/maxV))]; g+=`<text class="gsm" x="${x2}" y="${y2+4}" text-anchor="middle">${Math.round(v*100)}%</text>`;}
+    Object.entries(steps).forEach(([k,v])=>{const a=Math.PI*(1-v/maxV), x0=cx+(R-sw/2-3)*Math.cos(a), y0=cy-(R-sw/2-3)*Math.sin(a), x1=cx+(R+sw/2+6)*Math.cos(a), y1=cy-(R+sw/2+6)*Math.sin(a), lx=cx+(R+sw/2+18)*Math.cos(a), ly=cy-(R+sw/2+18)*Math.sin(a);
+      g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${k===m?'var(--accent)':'var(--ink2)'}" stroke-width="${k===m?3:2}"/><text class="gsm" x="${lx}" y="${ly}" text-anchor="middle" style="font-weight:700;${k===m?'fill:var(--accent)':''}">${ML(k)} ${Math.round(v*100)}%</text>`;});
+    g+=`<text class="gbig" x="${cx}" y="${cy-14}" text-anchor="middle">${pctf(s)}</text><text class="gsm" x="${cx}" y="${cy+8}" text-anchor="middle">${ML(m)}${PT[m]?' (đến '+ddmm(PT[m])+')':''}</text>`;
+    const nh=noHub(m), ps=pm?sh(pm):null;
+    const left=goal-s, mLeft=(()=>{const a=+G.by.slice(0,4)*12+(+G.by.slice(5)), b=+m.slice(0,4)*12+(+m.slice(5)); return a-b;})();
+    $('#gShare').innerHTML=`<svg viewBox="-10 -14 340 180" role="img" aria-label="Tỷ trọng BH PVI ${pctf(s)} so với mục tiêu ${pctf(goal,0)}">${g}</svg>
+      <div class="glist">
+        ${ps!=null?`<div><span>Tháng trước (${ML(pm)})</span><b>${pctf(ps)} <span class="${s>=ps?'up':'dn'}">${s>=ps?'▲':'▼'} ${(Math.abs(s-ps)*100).toLocaleString('vi-VN',{maximumFractionDigits:1})} điểm</span></b></div>`:''}
+        ${nh!=null?`<div><span>Không tính 2 Hub xe</span><b>${pctf(nh)}</b></div>`:''}
+        ${stepNow!=null?`<div><span>Mốc lộ trình ${ML(m)}</span><b class="${s>=stepNow?'up':'dn'}">${pctf(stepNow,0)} · ${s>=stepNow?'đạt':'còn thiếu '+(Math.abs(stepNow-s)*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+' điểm'}</b></div>`:''}
+        <div><span>Mục tiêu ${pctf(goal,0)} đến ${ML(G.by)}</span><b>${left>0?`còn ${(left*100).toLocaleString('vi-VN',{maximumFractionDigits:1})} điểm${mLeft>0?' · '+mLeft+' tháng':''}`:'<span class="up">đã đạt</span>'}</b></div>
+      </div>`+(()=>{ // đơn vị đạt mốc mục tiêu (quy mô từ 100 triệu trở lên) → ảnh chúc mừng
+        const bu=(N.detail&&N.detail[m]&&N.detail[m].by_unit)||[], win=bu.filter(o=>o.t>=1e8&&(o.s['BH PVI']||0)/o.t>=goal).sort((a,b)=>b.s['BH PVI']/b.t-a.s['BH PVI']/a.t);
+        const all=s>=goal;
+        if(!win.length&&!all) return '';
+        return `<div class="gwin"><img src="img/finish.webp" alt="" onerror="this.remove()"><div>${all?`<b>Toàn kênh đã đạt ${pctf(goal,0)}!</b> `:''}${win.length?`Đơn vị đạt từ ${pctf(goal,0)} trong ${ML(m)}: `+win.map(o=>`<b>${esc(o.k.replace('BH PVI ',''))}</b> ${pctf(o.s['BH PVI']/o.t,0)}`).join(', '):''}</div></div>`; })();
+  })();
+
   /* ---------- units ---------- */
   let unMo='', UL=[];
   const lastTag=s=>{const d=ago(s); if(d==null) return '<span class="st n">Chưa có đơn</span>'; const c=d<=3?'g':d<=M.stale_days?'w':'b'; return `<span class="st ${c}">${ddmm(s)} · ${d===0?'hôm nay':d+' ngày'}</span>`;};
@@ -662,14 +889,119 @@ function render(data){
     const fullCmp=mo&&mo!==curM&&cmpM>M.start.slice(0,7);   // chỉ so % khi cả hai tháng đều đủ tháng
     const cmpCell=o=>mo?(o.cp?money(o.cp)+(fullCmp?`<div class="note" style="margin:0"><span class="${o.p>=o.cp?'up':'dn'}">${o.p>=o.cp?'▲':'▼'} ${pctf(Math.abs(o.p/o.cp-1),0)}</span></div>`:''):'—'):money(o.mp);
     $('#tUnit').innerHTML=`<thead><tr><th>#</th><th>Đơn vị BH PVI</th><th class="r">HĐBH${mo?' '+kyName(mo):''}</th><th class="r">Phí 100%</th><th class="r">Phần BH PVI</th><th class="r">${cmpL}</th><th>Độ phủ điểm bán${mo?' (trong tháng)':''}</th><th class="r">Điểm "ngủ"</th><th>Đơn gần nhất</th></tr></thead><tbody>`+
-      UL.map((o,i)=>`<tr><td class="num">${i+1}</td><td><a href="#" data-unit="${esc(o.v)}" style="color:inherit;font-weight:600">${esc(o.v)}</a></td><td class="r num">${vi(o.n)}</td><td class="r num">${money(o.p)}</td><td class="r num">${money(o.p*share)}</td><td class="r num">${cmpCell(o)}</td>
+      UL.map((o,i)=>`<tr><td class="num">${i<3&&o.p>0?`<img src="img/medal-${i+1}.webp" alt="${i+1}" width="18" height="22" style="vertical-align:-5px" onerror="this.outerHTML='${i+1}'">`:i+1}</td><td><a href="#" data-unit="${esc(o.v)}" style="color:inherit;font-weight:600">${esc(o.v)}</a></td><td class="r num">${vi(o.n)}</td><td class="r num">${money(o.p)}</td><td class="r num">${money(o.p*share)}</td><td class="r num">${cmpCell(o)}</td>
         <td><div class="cov"><i><b style="width:0" data-w="${o.t?o.a/o.t*100:0}"></b></i><span class="num">${o.a}/${o.t}</span></div></td><td class="r num">${o.stale?`<span class="st b">${o.stale}</span>`:'0'}</td><td>${lastTag(o.last)}</td></tr>`).join('')+
       `<tr class="tot"><td></td><td>Tổng</td><td class="r num">${vi(sumU.n)}</td><td class="r num">${money(sumU.p)}</td><td class="r num">${money(sumU.p*share)}</td><td class="r num">${cmpCell(sumU)}</td><td><span class="num">${sumU.a}/${sumU.t}</span></td><td class="r num">${sumU.stale}</td><td></td></tr></tbody>`;
     requestAnimationFrame(()=>document.querySelectorAll('#tUnit .cov b').forEach(b=>b.style.width=b.dataset.w+'%'));
   }
-  mOpt('#unM','Luỹ kế từ '+ddmmyy(M.start)); $('#unM').onchange=e=>{unMo=e.target.value; drawUnits();}; drawUnits();
+  mOpt('#unM','Luỹ kế từ '+ddmmyy(M.start)); $('#unM').onchange=e=>{unMo=e.target.value; drawUnits(); window.__drawMap&&window.__drawMap();}; drawUnits();
   $('#tUnit').addEventListener('click',e=>{const a=e.target.closest('a[data-unit]'); if(!a) return; e.preventDefault(); MS.fU.set([a.dataset.unit]); MS.fS.set([]); go('pt'); drawPoints();});
   CSV.units=()=>csv('ocarcare_don_vi_bh_pvi_'+(unMo||'luyke')+'_'+rd,['Kỳ','Đơn vị BH PVI','HĐBH','Phí 100% chưa VAT','Phần BH PVI',unMo?'Phí tháng '+prevOf(unMo):'Phí tháng '+curM,'Điểm có đơn','Tổng điểm','Điểm ngủ','Đơn gần nhất'],UL.map(o=>[unMo||'Luỹ kế',o.v,o.n,o.p,Math.round(o.p*share),unMo?o.cp:o.mp,o.a,o.t,o.stale,o.last||'']));
+
+
+  /* ---------- bản đồ doanh thu theo tỉnh ---------- */
+  (function(){
+    const G=window.VN_MAP; if(!G){ $('#vmap').closest('.card').hidden=true; return; }
+    const key=s=>fold(s).replace(/^(tp\.?|thanh pho|tinh)\s*/,'').replace(/[^a-z0-9]/g,'');
+    const IDX={}; G.prov.forEach(p=>[p.n,...p.a].forEach(n=>IDX[key(n)]=p.id));
+    const BY={}; G.prov.forEach(p=>BY[p.id]=p);
+    const units=[...new Set(P.map(z=>z.v))].sort((a,b)=>a.localeCompare(b,'vi'));
+    $('#mapU').innerHTML='<option value="">Tất cả đơn vị BH PVI</option>'+units.map(u=>`<option>${esc(u)}</option>`).join('');
+    let met='p', selP=null;
+    const metL={p:'Phí 100%',n:'HĐBH',a:'Điểm có đơn'};
+    const fmtM=(v,m=met)=>m==='p'?money(v):vi(v);
+    function agg(){
+      const mo=unMo, U=$('#mapU').value, A={}; let un=0;
+      P.forEach(z=>{ if(U&&z.v!==U) return; const id=IDX[key(z.pr||'')]; if(!id){ const [n_,p_]=pv(z,mo); un+=p_; return; }
+        const o=(A[id]=A[id]||{p:0,n:0,a:0,t:0,pts:[],u:{}}); const [n,p]=pv(z,mo);
+        o.p+=p; o.n+=n; if(!z.hist){o.t++; if(n) o.a++;} if(p||n||!z.hist) o.pts.push([z,n,p]); if(p) o.u[z.v]=(o.u[z.v]||0)+p; });
+      return {A,un};
+    }
+    function draw(){
+      const {A,un}=agg(), val=o=>o?o[met]:0;
+      const vals=Object.values(A).map(val).filter(v=>v>0).sort((a,b)=>a-b);
+      const q=f=>vals.length?vals[Math.min(vals.length-1,Math.floor(f*vals.length))]:0;
+      const br=[...new Set([q(.2),q(.4),q(.6),q(.8)])].filter(v=>v>0);
+      const SH=[16,32,50,70,92];
+      const cls=v=>{ if(!(v>0)) return -1; let i=0; while(i<br.length&&v>=br[i]) i++; return Math.round(i*(SH.length-1)/Math.max(1,br.length)); };
+      const fill=v=>{const c=cls(v); return c<0?'var(--grid)':`color-mix(in srgb,var(--s1) ${SH[c]}%,var(--surface))`;};
+      const top=Object.entries(A).filter(([k,o])=>val(o)>0).sort((a,b)=>val(b[1])-val(a[1]));
+      const U=$('#mapU').value;
+      let s=G.prov.map(p=>{const o=A[p.id]; return `<path class="pv${selP===p.id?' sel':''}${U&&!o?' dim':''}" data-id="${p.id}" d="${p.d}" fill="${fill(val(o))}"/>`;}).join('');
+      const placed=[]; top.slice(0,8).forEach(([id])=>{const p=BY[id]; if(placed.length>=5||placed.some(c=>Math.hypot(c[0]-p.c[0],c[1]-p.c[1])<48)) return; placed.push(p.c);
+        s+=`<text class="ml" x="${p.c[0]}" y="${p.c[1]+6}" text-anchor="middle">${esc(p.n.replace('Hồ Chí Minh','TP.HCM').replace('Bà Rịa Vũng Tàu','BR-VT'))}</text>`;});
+      const isl=(pts,t,dy)=>pts.map(([x,y])=>`<circle class="is" cx="${x}" cy="${y}" r="2.6"/>`).join('')+`<text class="il" x="${pts[0][0]-6}" y="${pts[0][1]+dy}">${t}</text>`;
+      s+=isl(G.hs,'QĐ. Hoàng Sa',-16)+isl(G.ts,'QĐ. Trường Sa',-26);
+      const lg=[`<span><i style="background:var(--grid)"></i>Chưa có ${met==='a'?'điểm có đơn':'doanh thu'}</span>`]
+        .concat(br.length?[...Array(br.length+1)].map((_,i)=>{const c=Math.round(i*(SH.length-1)/Math.max(1,br.length)); const lo=i?br[i-1]:vals[0], hi=br[i]; return `<span><i style="background:color-mix(in srgb,var(--s1) ${SH[c]}%,var(--surface))"></i>${hi!=null?`${fmtM(lo)} – ${fmtM(hi)}`:`từ ${fmtM(lo)}`}</span>`;}):[]);
+      $('#vmap').innerHTML=`<svg viewBox="0 0 ${G.w} ${G.h}" role="img" aria-label="Bản đồ ${metL[met]} theo tỉnh">${s}</svg><div class="mlg"><b style="font-size:12px;color:var(--ink)">${metL[met]}${unMo?' · '+kyName(unMo):' luỹ kế'}</b>${lg.join('')}</div>`;
+      $('#mapSub').textContent=`${top.length} tỉnh/thành có ${met==='a'?'điểm có đơn':'doanh thu'} · ${unMo?kyName(unMo):'luỹ kế từ '+ddmmyy(M.start)}${U?' · '+U:''} · bấm vào tỉnh để xem điểm bán`+(un?` · ${money(un)} chưa xác định tỉnh`:'');
+      $('#vmap').querySelectorAll('path.pv').forEach(el=>{const id=el.dataset.id, p=BY[id], o=A[id];
+        const h=e=>showTip(e,`<b>${esc(p.n)}</b><br>`+(o?`${vi(o.n)} HĐBH · ${money(o.p)}<br>Điểm có đơn ${o.a}/${o.t}`+(Object.keys(o.u).length?'<br>'+Object.entries(o.u).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([u,v])=>`${esc(u.replace('BH PVI ',''))}: ${money(v)}`).join('<br>'):''):'Chưa có điểm bán trong mapping'));
+        el.addEventListener('mousemove',h); el.addEventListener('mouseleave',softHide);
+        el.addEventListener('click',e=>{e.stopPropagation(); selP=selP===id?null:id; draw(); h(e);});});
+      // cột bên phải
+      let side;
+      if(selP&&A[selP]){ const o=A[selP], L=o.pts.slice().sort((a,b)=>b[2]-a[2]||b[1]-a[1]), mx=Math.max(1,...L.map(x=>x[2]));
+        side=`<h3>${esc(BY[selP].n)} <a href="#" id="mapBack" style="font-size:12px;font-weight:600;color:var(--brand)">← tất cả tỉnh</a></h3><div class="sub">${vi(o.n)} HĐBH · ${money(o.p)} · ${o.a}/${o.t} điểm có đơn</div>`+
+          L.slice(0,40).map(([z,n,p],i)=>`<div class="mrow" style="cursor:default"><span class="k">${i+1}</span><div class="n"><b style="font-weight:600">${esc(nm(z))}</b><div class="note" style="margin:0">${esc(z.v)}</div><div class="b" style="width:${p/mx*100}%"></div></div><div class="r">${p?money(p):'—'}<small>${n} HĐ</small></div></div>`).join('');
+      } else { selP=null; const mx=Math.max(1,...top.map(x=>val(x[1]))), T=top.reduce((s_,x)=>s_+val(x[1]),0);
+        side=`<h3>Tỉnh dẫn đầu</h3><div class="sub">Theo ${metL[met].toLowerCase()} · bấm để xem điểm bán</div>`+
+          (top.length?top.slice(0,12).map(([id,o],i)=>`<div class="mrow" data-id="${id}"><span class="k">${i+1}</span><div class="n">${esc(BY[id].n)}<div class="b" style="width:${val(o)/mx*100}%"></div></div><div class="r">${fmtM(val(o))}<small>${pctf(T?val(o)/T:0,0)}</small></div></div>`).join(''):'<div class="empty">Chưa có số liệu</div>');
+      }
+      $('#mside').innerHTML=side;
+      $('#mside').querySelectorAll('.mrow[data-id]').forEach(r=>r.onclick=()=>{selP=r.dataset.id; draw();});
+      const bk=$('#mapBack'); if(bk) bk.onclick=e=>{e.preventDefault(); selP=null; draw();};
+    }
+    $('#mapU').onchange=()=>{selP=null; draw();};
+    $('#mapMet').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; met=b.dataset.m; $('#mapMet').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); draw();});
+    window.__drawMap=draw; draw();
+  })();
+
+  /* ---------- xếp hạng 7 ngày ---------- */
+  let RK=[];
+  (function(){
+    if(!P.some(z=>z.wk)){ $('#tRank').closest('.card').hidden=true; return; }
+    const R={}; P.forEach(z=>{const o=(R[z.v]=R[z.v]||{v:z.v,n:0,p:0,n0:0,p0:0}); const w=z.wk||[[0,0],[0,0]]; o.n+=w[0][0]; o.p+=w[0][1]; o.n0+=w[1][0]; o.p0+=w[1][1];});
+    const L=Object.values(R), r0=L.slice().sort((a,b)=>b.p0-a.p0||b.n0-a.n0); r0.forEach((o,i)=>o.r0=o.p0>0?i+1:null);
+    RK=L.sort((a,b)=>b.p-a.p||b.n-a.n||a.v.localeCompare(b.v,'vi')); RK.forEach((o,i)=>o.r=o.p>0?i+1:null);
+    const d1=new Date(pd(rd)); d1.setDate(d1.getDate()-1); const d7=new Date(d1); d7.setDate(d7.getDate()-6); const e0=new Date(d7); e0.setDate(e0.getDate()-1); const s0=new Date(e0); s0.setDate(s0.getDate()-6);
+    const f=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+    $('#rkSub').textContent=`Phí 7 ngày ${f(d7)}–${f(d1)} so với ${f(s0)}–${f(e0)} · không tính ngày số liệu chưa đủ ngày`;
+    const st=o=>!o.p&&!o.p0?'<span class="st n">Chưa có đơn</span>':!o.p?'<span class="st b">Không có đơn</span>':!o.p0?'<span class="st g">Mới có đơn</span>':o.p/o.p0-1>=0.2?'<span class="st g">Tăng tốc</span>':o.p/o.p0-1<=-0.2?'<span class="st b">Chững lại</span>':'<span class="st n">Ổn định</span>';
+    const mv=o=>{ if(!o.r) return ''; if(!o.r0) return '<small class="up">mới</small>'; const d=o.r0-o.r; return d>0?`<small class="up">▲${d}</small>`:d<0?`<small class="dn">▼${-d}</small>`:'<small class="eq">=</small>';};
+    const medal=o=>o.r&&o.r<=3?`<img src="img/medal-${o.r}.webp" alt="Hạng ${o.r}" width="18" height="22" style="vertical-align:-5px" onerror="this.remove()">`:'';
+    $('#tRank').innerHTML=`<thead><tr><th>Hạng</th><th>Đơn vị BH PVI</th><th class="r">Phí 7 ngày</th><th class="r">7 ngày trước</th><th class="r">Thay đổi</th><th>Nhịp</th></tr></thead><tbody>`+
+      RK.map(o=>{const ch=o.p0?o.p/o.p0-1:null; return `<tr><td><span class="rk">${medal(o)}${o.r??'—'}${mv(o)}</span></td><td style="font-weight:600">${esc(o.v.replace('BH PVI ',''))}<div class="note" style="margin:0">${vi(o.n)} HĐ (trước ${vi(o.n0)})</div></td><td class="r num">${o.p?money(o.p):'—'}</td><td class="r num">${o.p0?money(o.p0):'—'}</td><td class="r num">${ch==null?'—':`<span class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${pctf(Math.abs(ch),0)}</span>`}</td><td>${st(o)}</td></tr>`;}).join('')+'</tbody>';
+    CSV.rank=()=>csv('ocarcare_xep_hang_7_ngay_'+rd,['Hạng','Hạng 7 ngày trước','Đơn vị BH PVI','HĐBH 7 ngày','Phí 7 ngày','HĐBH 7 ngày trước','Phí 7 ngày trước'],RK.map(o=>[o.r??'',o.r0??'',o.v,o.n,o.p,o.n0,o.p0]));
+  })();
+
+  /* ---------- điểm bán "ngủ" theo đơn vị ---------- */
+  (function(){
+    let SL=[];
+    const copy=async t=>{ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); let ok=false; try{ok=document.execCommand('copy')}catch(_){} a.remove(); return ok; } };
+    function draw(){
+      const z0=$('#slZero').checked, sd=M.stale_days;
+      SL=P.filter(z=>!z.hist&&((z.pn&&ago(z.last)>sd)||(z0&&!z.pn&&z.k!=='HHB'))).map(z=>({z,d:z.pn?ago(z.last):null}));
+      const G={}; SL.forEach(x=>(G[x.z.v]=G[x.z.v]||[]).push(x));
+      const keys=Object.keys(G).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b,'vi'));
+      $('#slCnt').textContent=SL.length;
+      $('#slSub').textContent=`Đã có đơn nhưng quá ${sd} ngày chưa có đơn mới, tính đến ${ddmmyy(rd)} · ${keys.length} đơn vị · bấm "Sao chép" để gửi thẳng cho đơn vị`;
+      if(!SL.length){ $('#slBody').innerHTML=`<div class="empty"><img src="img/empty.webp" alt="" width="150" style="opacity:.75;border-radius:12px;display:block;margin:0 auto 8px" onerror="this.remove()">Không có điểm bán nào quá ${sd} ngày chưa có đơn.</div>`; return; }
+      $('#slBody').innerHTML=keys.map((u,i)=>{ const L=G[u].sort((a,b)=>(b.d??1e9)-(a.d??1e9)||b.z.p-a.z.p);
+        return `<details class="slp"${keys.length===1?' open':''}><summary><span>${esc(u)}</span><span class="cnt">${L.length}</span><span class="sp"></span><button class="btn" data-u="${esc(u)}">Sao chép</button></summary><div class="tw" style="margin:0;padding:0"><table><thead><tr><th>Điểm bán</th><th>Đơn gần nhất</th><th class="r">Phí luỹ kế</th></tr></thead><tbody>`+
+          L.map(x=>`<tr><td><b style="font-weight:600">${esc(nm(x.z))}</b><div class="note" style="margin:0">${esc(x.z.c)}${x.z.pr?' · '+esc(x.z.pr):''}</div></td><td>${x.z.last?`<span class="st ${x.d>sd*2?'b':'w'}">${ddmm(x.z.last)} · ${x.d} ngày</span>`:'<span class="st n">Chưa có đơn</span>'}</td><td class="r num">${x.z.p?money(x.z.p):'—'}</td></tr>`).join('')+`</tbody></table></div></details>`; }).join('');
+      $('#slBody').querySelectorAll('button[data-u]').forEach(b=>b.addEventListener('click',async e=>{ e.preventDefault(); e.stopPropagation();
+        const u=b.dataset.u, L=G[u], sl=L.filter(x=>x.z.pn), ze=L.filter(x=>!x.z.pn);
+        const t=`[OCARCARE] ${u} – điểm bán VPBank cần hỗ trợ (số liệu đến ${ddmmyy(rd)})\n`+
+          (sl.length?`\nQuá ${sd} ngày chưa ra đơn mới (${sl.length} điểm):\n`+sl.map((x,i)=>`${i+1}. ${nm(x.z)} (${x.z.c}) – đơn gần nhất ${ddmm(x.z.last)}, ${x.d} ngày`).join('\n')+'\n':'')+
+          (ze.length?`\nChưa có đơn nào (${ze.length} điểm):\n`+ze.map((x,i)=>`${i+1}. ${nm(x.z)} (${x.z.c})`).join('\n')+'\n':'')+
+          `\nĐề nghị đơn vị liên hệ các điểm bán trên để hỗ trợ ra đơn trong tuần này.`;
+        const ok=await copy(t); const o=b.textContent; b.textContent=ok?'✓ Đã chép':'Không chép được'; b.classList.toggle('ok',ok); setTimeout(()=>{b.textContent=o; b.classList.remove('ok');},1800); }));
+    }
+    $('#slZero').addEventListener('change',draw); draw();
+    CSV.stale=()=>csv('ocarcare_diem_ban_ngu_'+rd,['Đơn vị BH PVI','Mã','Điểm bán','Tỉnh','Loại','Đơn gần nhất','Số ngày chưa có đơn','HĐBH luỹ kế','Phí luỹ kế'],SL.map(x=>[x.z.v,x.z.c,x.z.n,x.z.pr,KIND[x.z.k]||x.z.k,x.z.last||'',x.d??'',x.z.pn,x.z.p]));
+  })();
 
   /* ---------- points ---------- */
   const opt=(arr,all)=>`<option value="">${all}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
@@ -690,7 +1022,7 @@ function render(data){
     const a=PF.filter(z=>xN(z)).length, sp=PF.reduce((s,z)=>s+xP(z),0);
     $('#ptSub').textContent=`${PF.length} điểm · ${a} điểm có đơn${mo?' trong '+kyName(mo):''} · ${money(sp)}`;
     $('#tPoint').innerHTML=`<thead><tr>${cols.map(c=>`<th class="s ${c[2]||''}" data-k="${c[0]}">${c[1]}${sortK===c[0]?(sortD<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>`+
-      (PF.length?PF.slice(0,600).map(z=>`<tr><td><b style="font-weight:600">${esc(nm(z))}</b><div class="note" style="margin:0">${esc(z.c)}${z.pr?' · '+esc(z.pr):''}</div></td><td><span class="tag">${esc(KIND[z.k]||z.k)}</span></td><td>${esc(z.vg)}</td><td>${esc(z.v)}</td><td class="r num">${xN(z)?vi(xN(z)):'—'}</td><td class="r num">${xP(z)?money(xP(z)):'—'}</td><td class="r num">${xM(z)?money(xM(z)):'—'}</td><td>${lastTag(z.last)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">Không có điểm bán phù hợp</td></tr>`)+'</tbody>';
+      (PF.length?PF.slice(0,600).map(z=>`<tr><td><b style="font-weight:600">${esc(nm(z))}</b><div class="note" style="margin:0">${esc(z.c)}${z.pr?' · '+esc(z.pr):''}</div></td><td><span class="tag">${esc(KIND[z.k]||z.k)}</span></td><td>${esc(z.vg)}</td><td>${esc(z.v)}</td><td class="r num">${xN(z)?vi(xN(z)):'—'}</td><td class="r num">${xP(z)?money(xP(z)):'—'}</td><td class="r num">${xM(z)?money(xM(z)):'—'}</td><td>${lastTag(z.last)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty"><img src="img/empty.webp" alt="" width="140" style="opacity:.7;border-radius:12px;display:block;margin:0 auto 8px" onerror="this.remove()">Không có điểm bán phù hợp</td></tr>`)+'</tbody>';
   }
   $('#tPoint').addEventListener('click',e=>{const th=e.target.closest('th[data-k]'); if(!th) return; const k=th.dataset.k; if(sortK===k) sortD=-sortD; else {sortK=k; sortD=['n','k','vg','v'].includes(k)?1:-1;} drawPoints();});
   $('#fQ').addEventListener('input',drawPoints);

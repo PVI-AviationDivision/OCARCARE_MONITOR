@@ -34,6 +34,11 @@ CONFIG = {
     "promo_codes": ["KM218"],
     "pvi_share": 0.40,          # tỷ lệ đồng bảo hiểm của BH PVI
     "stale_days": 7,            # điểm bán quá N ngày chưa có đơn mới
+    # Mục tiêu phí (100%, chưa VAT) theo tháng cho biểu đồ xu hướng, VD {"2027-01": 8_000_000_000}.
+    # Tháng không khai báo: mục tiêu = tổng phí tháng trước (giữ ít nhất bằng tháng trước).
+    "month_target": {},
+    # Tỷ trọng BH PVI so với nhà đồng: mục tiêu và lộ trình theo tháng (đồng hồ ở trang Tổng quan)
+    "share_goal": {"goal": 0.30, "by": "2027-02", "steps": {"2026-12": 0.20, "2027-01": 0.25, "2027-02": 0.30}},
 }
 
 # ---------------------------------------------------------------- tiện ích
@@ -427,10 +432,13 @@ def main():
             continue
         hh = H.get(rec["c"])
         seg = "old" if hh and hh[0] and x["issued"] < hh[2] else "cur"
-        z = pts.setdefault((rec["c"], seg), dict(n=0, p=0.0, m={}, last=None, first=None, w=[0, 0.0], y=[0, 0.0]))
+        z = pts.setdefault((rec["c"], seg), dict(n=0, p=0.0, m={}, last=None, first=None, w=[0, 0.0], y=[0, 0.0], wk=[[0, 0.0], [0, 0.0]]))
         z["n"] += 1 if new else 0
         if x["issued"] > rdate - dt.timedelta(days=7):          # 7 ngày gần nhất (gồm ngày số liệu)
             z["w"][0] += 1 if new else 0; z["w"][1] += x["fee"]
+        ago_ = (rdate - x["issued"]).days                        # 7 ngày đủ gần nhất (đến hôm qua) và 7 ngày trước đó — xếp hạng tuần
+        if 1 <= ago_ <= 14:
+            k_ = z["wk"][0 if ago_ <= 7 else 1]; k_[0] += 1 if new else 0; k_[1] += x["fee"]
         if x["issued"] == rdate - dt.timedelta(days=1):         # ngày hôm trước (đủ ngày)
             z["y"][0] += 1 if new else 0; z["y"][1] += x["fee"]
         z["p"] += x["fee"]
@@ -456,7 +464,8 @@ def main():
             points.append(dict(c=code, n=f"{rec['n']} (đến {(hh[2] - dt.timedelta(days=1)):%d/%m})", k=rec["k"], r=rec["r"], vg=rec["vg"],
                                v=hh[0], pr=rec["p"], hist=True, pn=zo["n"], p=round(zo["p"]),
                                m={k: [v[0], round(v[1])] for k, v in zo["m"].items()}, last=zo["last"], first=zo["first"],
-                               w=[zo["w"][0], round(zo["w"][1])], y=[zo["y"][0], round(zo["y"][1])]))
+                               w=[zo["w"][0], round(zo["w"][1])], y=[zo["y"][0], round(zo["y"][1])],
+                               wk=[[a[0], round(a[1])] for a in zo["wk"]]))
         z = pts.get((code, "cur"))
         # House Hold: chỉ đưa vào danh sách khi đã phát sinh đơn (không tính vào điểm "chưa có đơn", độ phủ)
         if rec["k"] == "HHB" and not (z and z["n"]):
@@ -465,13 +474,15 @@ def main():
                            pn=z["n"] if z else 0, p=round(z["p"]) if z else 0,
                            m={k: [v[0], round(v[1])] for k, v in z["m"].items()} if z else {},
                            last=z["last"] if z else None, first=z["first"] if z else None,
-                           w=[z["w"][0], round(z["w"][1])] if z else [0, 0], y=[z["y"][0], round(z["y"][1])] if z else [0, 0]))
+                           w=[z["w"][0], round(z["w"][1])] if z else [0, 0], y=[z["y"][0], round(z["y"][1])] if z else [0, 0],
+                           wk=[[a[0], round(a[1])] for a in z["wk"]] if z else [[0, 0], [0, 0]]))
     points.sort(key=lambda z: (-z["p"], z["n"]))
 
     total_n = len(seen)
     total_p = sum(x["fee"] for x in recs)
     data = dict(
         meta=dict(report_date=rdate.isoformat(), report_time=rtime, start=CONFIG["start"],
+                  month_target=CONFIG.get("month_target") or {}, share_goal=CONFIG.get("share_goal"),
                   generated_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), share=share,
                   stale_days=CONFIG["stale_days"], source=os.path.basename(rfile),
                   mapping=os.path.basename(mfile), total_n=total_n, total_p=round(total_p),
