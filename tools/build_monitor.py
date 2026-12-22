@@ -9,6 +9,8 @@ OCARCARE MONITOR — báo cáo hằng ngày OCARCARE (VPBank × OPES × BH PVI),
     DuLieu/input_thiphan/  file tổng hợp tỷ trọng nhà đồng OPES gửi hằng tháng (RB: sheet TOTAL Tn; SME: tên file có "SME") — ưu tiên dùng
     DuLieu/input_hubteam/  file OPES có sheet cột "Mã DAO" + "Team" (Hub) — xét giải Trưởng phòng Hub
     DuLieu/input_nhadong/  file "Báo cáo Nhà đồng" chi tiết từng HĐ của OPES (dùng khi chưa có file tổng hợp; đối soát)
+    DuLieu/chi_tieu/       chỉ tiêu phí / tỷ trọng theo đơn vị (chưa có thì tự tạo file mẫu; để trống = lộ trình chung)
+    DuLieu/input_boithuong/ file BCBT (sheet "Bồi thường", "Doanh thu VCX") — chỉ xuất khi có matkhau_boithuong.txt
 
 Kết quả: docs/data.enc.js — số liệu ĐÃ TỔNG HỢP và MÃ HOÁ bằng mật khẩu trong file matkhau.txt
 (matkhau.txt không đẩy lên GitHub). Không xuất tên khách hàng, SĐT, biển số. Tên cán bộ bán chỉ có trong tab Chào sân (đã công khai trên trang thi đua).
@@ -23,6 +25,7 @@ except ImportError:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aes_ctr
+import mo_rong
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.environ.get("OCAR_DATA") or os.path.join(os.path.dirname(ROOT), "DuLieu")
@@ -35,8 +38,9 @@ CONFIG = {
     "pvi_share": 0.40,          # tỷ lệ đồng bảo hiểm của BH PVI
     "stale_days": 7,            # điểm bán quá N ngày chưa có đơn mới
     # Mục tiêu phí (100%, chưa VAT) theo tháng cho biểu đồ xu hướng, VD {"2027-01": 8_000_000_000}.
-    # Tháng không khai báo: mục tiêu = tổng phí tháng trước (giữ ít nhất bằng tháng trước).
+    # Tháng không khai báo: mục tiêu = tổng phí tháng trước × (1 + target_growth).
     "month_target": {},
+    "target_growth": 0.10,      # tạm: tháng trước + 10% (anh Tùng chưa giao số, 22/12/2026)
     # Tỷ trọng BH PVI so với nhà đồng: mục tiêu và lộ trình theo tháng (đồng hồ ở trang Tổng quan)
     "share_goal": {"goal": 0.30, "by": "2027-02", "steps": {"2026-12": 0.20, "2027-01": 0.25, "2027-02": 0.30}},
 }
@@ -483,6 +487,7 @@ def main():
     data = dict(
         meta=dict(report_date=rdate.isoformat(), report_time=rtime, start=CONFIG["start"],
                   month_target=CONFIG.get("month_target") or {}, share_goal=CONFIG.get("share_goal"),
+                  target_growth=CONFIG.get("target_growth", 0),
                   generated_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), share=share,
                   stale_days=CONFIG["stale_days"], source=os.path.basename(rfile),
                   mapping=os.path.basename(mfile), total_n=total_n, total_p=round(total_p),
@@ -630,6 +635,47 @@ def main():
                   + (" — cột phí của OPES đang GỒM VAT, đã quy về chưa VAT (÷1,1)" if div != 1.0 else ""))
     data["nhadong"] = nd
 
+    # ---- chỉ tiêu theo đơn vị + phiếu tuần từng đơn vị
+    units_all = sorted({z["v"] for z in points})
+    steps = (CONFIG.get("share_goal") or {}).get("steps") or {}
+    try:
+        data["targets"] = mo_rong.load_targets(os.path.join(DATA, "chi_tieu"), units_all, steps)
+    except Exception as ex:
+        data["targets"] = {}
+        print(f"  ⚠ Không đọc được file chỉ tiêu ({ex}) — dùng lộ trình chung")
+    try:
+        data["phieu"] = mo_rong.make_phieu(data, rdate, CONFIG["stale_days"], CONFIG.get("share_goal"), data["targets"])
+        pdir = os.path.join(ROOT, "phieu_tuan")                 # bản nháp email cho TuDong — KHÔNG đẩy lên GitHub
+        os.makedirs(pdir, exist_ok=True)
+        with open(os.path.join(pdir, "phieu_tuan.json"), "w", encoding="utf-8") as f:
+            json.dump(dict(rd=rdate.isoformat(), list=[dict(v=x["v"], text=x["text"], html=mo_rong.phieu_html(x, CONFIG["stale_days"]))
+                                                       for x in data["phieu"]]), f, ensure_ascii=False, indent=1)
+        print(f"• Phiếu tuần: {len(data['phieu'])} đơn vị (phieu_tuan\\phieu_tuan.json)")
+    except Exception as ex:
+        print(f"  ⚠ Không tạo được phiếu tuần ({ex})")
+
+    # ---- bồi thường KM218 (mật khẩu riêng matkhau_boithuong.txt; không có mật khẩu → không xuất)
+    bt_enc = None
+    bfile = latest("input_boithuong")
+    bpw_file = os.path.join(ROOT, "matkhau_boithuong.txt")
+    bpw = open(bpw_file, encoding="utf-8").read().strip() if os.path.exists(bpw_file) else ""
+    if bfile and bpw:
+        try:
+            B = mo_rong.load_boithuong(bfile, (CONFIG.get("promo_codes") or ["KM218"])[0], recs, M, unit_at)
+            uk = {mo_rong.unit_key(u): u for u in units_all}
+            for o in B["units"]:
+                o["v"] = uk.get(mo_rong.unit_key(o["v"]), o["v"])
+            for o in B["top"]:
+                o["u"] = uk.get(mo_rong.unit_key(o["u"]), o["u"])
+            bt_enc = aes_ctr.encrypt(json.dumps(B, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), bpw)
+            bt_enc["hint"] = B.get("asof") or ""
+            fee = sum(o["fee"] for o in B["units"]); clm = sum(o["est"] + o["paid"] + o["gd"] for o in B["units"])
+            print(f"• Bồi thường: {B['file']} — {B['total']} hồ sơ, tỷ lệ BT {clm / fee:.1%} (khớp điểm bán {B['matched']}/{B['total']})" if fee else "")
+        except Exception as ex:
+            print(f"  ⚠ Không đọc được file bồi thường ({ex}) — bỏ qua tab Bồi thường")
+    elif bfile and not bpw:
+        print("  ℹ Có file bồi thường nhưng chưa có matkhau_boithuong.txt — tab Bồi thường tạm ẩn")
+
     # ---- kiểm tra
     if unmapped:
         warns.append(f"Mã chi nhánh chưa có trong mapping: " + ", ".join(f"{k} ({v[0]} HĐ)" for k, v in unmapped.items()))
@@ -717,10 +763,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "data.enc.js"), "w", encoding="utf-8") as f:
         f.write("window.OCAR_ENC=" + json.dumps(enc) + ";\n")
+    with open(os.path.join(a.out, "data_bt.enc.js"), "w", encoding="utf-8") as f:   # luôn ghi (rỗng nếu không có) để trang không lỗi
+        f.write("window.OCAR_BT=" + (json.dumps(bt_enc) if bt_enc else "null") + ";\n")
     idx = os.path.join(a.out, "index.html")
     if os.path.exists(idx):
         html = open(idx, encoding="utf-8").read()
-        html2 = re.sub(r'src="data\.enc\.js(?:\?v=[^"]*)?"', f'src="data.enc.js?v={dt.datetime.now():%Y%m%d%H%M%S}"', html)
+        html2 = re.sub(r'src="(data(?:_bt)?\.enc\.js)(?:\?v=[^"]*)?"', lambda m_: f'src="{m_.group(1)}?v={dt.datetime.now():%Y%m%d%H%M%S}"', html)
         if html2 != html:
             open(idx, "w", encoding="utf-8", newline="").write(html2)
     if a.plain:
