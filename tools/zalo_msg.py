@@ -99,7 +99,7 @@ def make(D):
         warn.append(f"• Đối soát: {n_o} HĐ có bên OPES chưa có trên báo cáo BH PVI (xem tab Đối soát)")
     if warn:
         L += ["", "⚠ Cần lưu ý:"] + warn
-    L += ["", f"👉 Chi tiết: {LINK}", "(Dashboard nội bộ BH PVI – không chia sẻ ra ngoài)"]
+    L += ["", f"👉 Chi tiết: {LINK}?d={rd:%d%m}", "(Dashboard nội bộ BH PVI – không chia sẻ ra ngoài)"]
     noibo = "\n".join(L)
 
     # ---------- nhóm chung (VPBank / OPES)
