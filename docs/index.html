@@ -240,7 +240,8 @@ tr.sel td{background:var(--good-soft)}
 .sznote{font-size:11.5px;color:var(--ink3);margin-top:8px}
 .empty{color:var(--ink3);padding:20px 0;text-align:center}
 .cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:11px;text-align:center;margin-left:4px}
-footer{color:var(--ink3);font-size:12px;padding:10px 0 30px}
+footer{color:var(--ink3);font-size:12px;padding:10px 0 30px;overflow-wrap:anywhere}
+.banner,.note,.sub{overflow-wrap:anywhere}
 /* ---- v3: thân thiện + chuyển động ---- */
 .tab{display:inline-flex;align-items:center;gap:7px;transition:color .2s,border-color .2s}
 .tab svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
@@ -282,7 +283,9 @@ tbody tr{transition:background .15s}
 @media (max-width:700px){
   nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px #0b2a5b14;background:var(--surface);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   nav.tabs .wrap{padding:0;gap:0}
-  .tab{flex:1;flex-direction:column;gap:3px;padding:8px 2px 7px;font-size:10.5px;border-bottom:0;border-top:2px solid transparent;position:relative}
+  .tab{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 1px 7px;font-size:10px;border-bottom:0;border-top:2px solid transparent;position:relative}
+  .tab .short{max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+  nav.tabs .wrap{width:100%;max-width:100vw;overflow:hidden}
   .tab.on{border-top-color:var(--accent)}
   .tab svg{width:21px;height:21px}
   .tab .long{display:none}.tab .short{display:inline}
@@ -294,6 +297,7 @@ tbody tr{transition:background .15s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.kpi .sp{clip-path:none}}
 #tPoint{min-width:820px}#tUnit{min-width:860px}
 #tWeek td:first-child,#tMonth td:first-child{white-space:nowrap}
+td.num{white-space:nowrap}
 @media (max-width:600px){.srow,.srow.sz{grid-template-columns:minmax(0,1fr) auto 56px;gap:4px 10px}.srow .stack{grid-column:1/-1;grid-row:2}}
 @media (max-width:900px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.kpi .v{font-size:20px}.card{padding:14px}.tw{margin:0 -14px;padding:0 14px}}
@@ -528,6 +532,7 @@ body::before{content:"";position:fixed;inset:0;background:url(img/pattern.webp) 
       <select id="fS"><option value="">Tất cả trạng thái</option><option value="act">Có đơn</option><option value="m">Có đơn tháng này</option><option value="stale">Quá N ngày chưa có đơn</option><option value="zero">Chưa có đơn</option></select>
     </div>
     <div class="tw"><table id="tPoint"></table></div>
+    <div class="kmore" id="ptMoreW" hidden><button id="ptMore"></button></div>
   </div>
 </section>
 
@@ -582,8 +587,8 @@ body::before{content:"";position:fixed;inset:0;background:url(img/pattern.webp) 
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
 <script src="vn_map.js"></script>
-<script src="data_bt.enc.js?v=20261224093018" onerror="window.OCAR_BT=null"></script>
-<script src="data.enc.js?v=20261224093018"></script>
+<script src="data_bt.enc.js?v=20261225083012" onerror="window.OCAR_BT=null"></script>
+<script src="data.enc.js?v=20261225083012"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -738,7 +743,7 @@ function render(data){
     K({l:`Ngày ${ddmm(y[0])}`,v:`${vi(y[1])} HĐBH`,d:`${money(y[2])} · phần BH PVI ${money(y[2]*share)}`,dl:dlt(y[1],avg7,'so TB 7 ngày')})+
     K({l:`Tháng ${+curM.slice(5)} (đến ${ddmm(rd)})`,v:money(mtdP),to:mtdP,f:'m',d:`${vi(mtdN)} HĐBH`+(pmP?` · so cùng kỳ T${+prevM.slice(5)}`:''),dl:pmP?dlt(mtdP,pmP,'so cùng kỳ tháng trước'):''})+
     K({l:'Điểm bán có đơn tháng này',v:vi(new Set(P.filter(z=>z.m[curM]).map(z=>z.c)).size),to:new Set(P.filter(z=>z.m[curM]).map(z=>z.c)).size,d:`Trên ${PN} điểm trong mapping`})+
-    K({l:`Điểm "ngủ" > ${M.stale_days} ngày`,v:vi(P.filter(z=>z.pn&&ago(z.last)>M.stale_days).length),d:`Đã có đơn nhưng lâu chưa có đơn mới`});
+    K({l:`Điểm "ngủ" > ${M.stale_days} ngày`,v:vi(P.filter(z=>!z.hist&&z.pn&&ago(z.last)>M.stale_days).length),d:`Đã có đơn nhưng lâu chưa có đơn mới`});
   (function(){ const K_='ocar_kmore'; let open=false; try{open=localStorage.getItem(K_)==='1'}catch(e){}
     document.querySelectorAll('#kpis .kpi').forEach((c,i)=>{ if(i>=4) c.classList.add('xk'); });
     const set=()=>{ $('#kpis').classList.toggle('lite',!open); $('#kMore').textContent=open?'Thu gọn ▴':'Xem thêm 4 chỉ số ▾'; };
@@ -943,7 +948,7 @@ function render(data){
   const UL0x=(()=>{const U={}; P.forEach(z=>{const o=(U[z.v]=U[z.v]||{v:z.v,p:0}); o.p+=z.p;}); return Object.values(U).sort((a,b)=>b.p-a.p);})();
   function drawUnits(){
     const mo=unMo, cmpM=mo?prevOf(mo):curM, cmpL=`Phí T${+cmpM.slice(5)}`;
-    const U={}; P.forEach(z=>{const [n,p]=pv(z,mo); const o=(U[z.v]=U[z.v]||{v:z.v,t:0,a:0,n:0,p:0,mp:0,cp:0,stale:0,last:null}); if(!z.hist){o.t++; if(n) o.a++;} if(z.pn&&ago(z.last)>M.stale_days) o.stale++;
+    const U={}; P.forEach(z=>{const [n,p]=pv(z,mo); const o=(U[z.v]=U[z.v]||{v:z.v,t:0,a:0,n:0,p:0,mp:0,cp:0,stale:0,last:null}); if(!z.hist){o.t++; if(n) o.a++;} if(!z.hist&&z.pn&&ago(z.last)>M.stale_days) o.stale++;
       o.n+=n; o.p+=p; if(z.m[curM]) o.mp+=z.m[curM][1]; if(mo&&z.m[cmpM]) o.cp+=z.m[cmpM][1]; if(z.last&&(!o.last||z.last>o.last)) o.last=z.last;});
     UL=Object.values(U).sort((a,b)=>b.p-a.p||a.v.localeCompare(b.v,'vi'));
     const sumU=UL.reduce((s,o)=>({t:s.t+o.t,a:s.a+o.a,n:s.n+o.n,p:s.p+o.p,mp:s.mp+o.mp,cp:s.cp+o.cp,stale:s.stale+o.stale}),{t:0,a:0,n:0,p:0,mp:0,cp:0,stale:0});
@@ -1093,22 +1098,24 @@ function render(data){
   msInit('fK',Object.keys(KIND).filter(k=>P.some(z=>z.k===k)).map(k=>[k,KIND[k]]),'Tất cả loại','loại',redraw);
   msInit('fV',[...new Set(P.map(z=>z.vg).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})).map(v=>[v,v]),'Tất cả vùng','vùng',redraw);
   msInit('fS',[['act','Có đơn'],['m','Có đơn tháng này'],['stale',`Quá ${M.stale_days} ngày chưa có đơn`],['zero','Chưa có đơn']],'Tất cả trạng thái','trạng thái',redraw);
-  let sortK='p', sortD=-1, PF=[], ptMo='';
-  function drawPoints(){
+  let sortK='p', sortD=-1, PF=[], ptMo='', ptN=60;
+  function drawPoints(more){ if(more!==true) ptN=60;
     const mo=ptMo, xN=z=>pv(z,mo)[0], xP=z=>pv(z,mo)[1], xM=z=>mo?z.p:(z.m[curM]?z.m[curM][1]:0);
     const cols=[['n','Điểm bán'],['k','Loại'],['vg','Vùng'],['v','Đơn vị BH PVI'],['pn',mo?'HĐBH '+kyName(mo):'HĐBH','r'],['p',mo?'Phí '+kyName(mo):'Phí 100%','r'],['mp',mo?'Phí luỹ kế':`Phí T${+curM.slice(5)}`,'r'],['last','Đơn gần nhất']];
     const q=fold($('#fQ').value.trim());
-    const stOk=z=>msAny('fS',s=>(s==='act'&&xN(z))||(s==='m'&&z.m[curM])||(s==='zero'&&!xN(z))||(s==='stale'&&z.pn&&ago(z.last)>M.stale_days));
+    const stOk=z=>msAny('fS',s=>(s==='act'&&xN(z))||(s==='m'&&z.m[curM])||(s==='zero'&&!xN(z))||(s==='stale'&&!z.hist&&z.pn&&ago(z.last)>M.stale_days));
     PF=P.filter(z=>(!q||fold(z.n+' '+z.c+' '+z.pr).includes(q))&&msHas('fU',z.v)&&msHas('fK',z.k)&&msHas('fV',z.vg)&&stOk(z));
     const val=z=>sortK==='mp'?xM(z):sortK==='pn'?xN(z):sortK==='p'?xP(z):sortK==='last'?(z.last||''):z[sortK];
     PF.sort((a,b)=>{const x=val(a),y=val(b); return (typeof x==='string'?String(x).localeCompare(String(y),'vi'):(x-y))*sortD;});
     const a=PF.filter(z=>xN(z)).length, sp=PF.reduce((s,z)=>s+xP(z),0);
     $('#ptSub').textContent=`${PF.length} điểm · ${a} điểm có đơn${mo?' trong '+kyName(mo):''} · ${money(sp)}`;
     $('#tPoint').innerHTML=`<thead><tr>${cols.map(c=>`<th class="s ${c[2]||''}" data-k="${c[0]}">${c[1]}${sortK===c[0]?(sortD<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>`+
-      (PF.length?PF.slice(0,600).map(z=>`<tr><td><b style="font-weight:600">${esc(nm(z))}</b><div class="note" style="margin:0">${esc(z.c)}${z.pr?' · '+esc(z.pr):''}</div></td><td><span class="tag">${esc(KIND[z.k]||z.k)}</span></td><td>${esc(z.vg)}</td><td>${esc(z.v)}</td><td class="r num">${xN(z)?vi(xN(z)):'—'}</td><td class="r num">${xP(z)?money(xP(z)):'—'}</td><td class="r num">${xM(z)?money(xM(z)):'—'}</td><td>${lastTag(z.last)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty"><img src="img/empty.webp" alt="" width="140" style="opacity:.7;border-radius:12px;display:block;margin:0 auto 8px" onerror="this.remove()">Không có điểm bán phù hợp</td></tr>`)+'</tbody>';
+      (PF.length?PF.slice(0,ptN).map(z=>`<tr><td><b style="font-weight:600">${esc(nm(z))}</b><div class="note" style="margin:0">${esc(z.c)}${z.pr?' · '+esc(z.pr):''}</div></td><td><span class="tag">${esc(KIND[z.k]||z.k)}</span></td><td>${esc(z.vg)}</td><td>${esc(z.v)}</td><td class="r num">${xN(z)?vi(xN(z)):'—'}</td><td class="r num">${xP(z)?money(xP(z)):'—'}</td><td class="r num">${xM(z)?money(xM(z)):'—'}</td><td>${lastTag(z.last)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty"><img src="img/empty.webp" alt="" width="140" style="opacity:.7;border-radius:12px;display:block;margin:0 auto 8px" onerror="this.remove()">Không có điểm bán phù hợp</td></tr>`)+'</tbody>';
+    const rest=PF.length-ptN; $('#ptMoreW').hidden=rest<=0; if(rest>0) $('#ptMore').textContent=`Xem thêm ${Math.min(rest,100)} điểm (còn ${rest}) ▾`;
   }
   $('#tPoint').addEventListener('click',e=>{const th=e.target.closest('th[data-k]'); if(!th) return; const k=th.dataset.k; if(sortK===k) sortD=-sortD; else {sortK=k; sortD=['n','k','vg','v'].includes(k)?1:-1;} drawPoints();});
   $('#fQ').addEventListener('input',drawPoints);
+  $('#ptMore').onclick=()=>{ptN+=100; drawPoints(true);};
   mOpt('#ptM','Luỹ kế từ '+ddmmyy(M.start)); $('#ptM').onchange=e=>{ptMo=e.target.value; drawPoints();};
   drawPoints();
   CSV.points=()=>{const mo=ptMo, mk_=mo||curM; csv('ocarcare_diem_ban_'+(mo||'luyke')+'_'+rd,['Mã','Điểm bán','Loại','Miền','Tỉnh','Vùng','Đơn vị BH PVI','HĐBH luỹ kế','Phí luỹ kế chưa VAT','Phần BH PVI luỹ kế','HĐBH tháng '+mk_,'Phí tháng '+mk_,'Phần BH PVI tháng '+mk_,'Đơn đầu tiên','Đơn gần nhất','Số ngày chưa có đơn mới'],

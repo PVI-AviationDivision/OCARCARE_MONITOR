@@ -60,7 +60,7 @@ def make(D):
     topP = sorted([z for z in P if (z.get("m") or {}).get(mk, [0, 0])[1] > 0],
                   key=lambda z: -z["m"][mk][1])[:5]
     first_new = [z for z in P if z.get("first") and z["first"] >= (y - dt.timedelta(days=2)).isoformat()]
-    stale = [z for z in P if z["pn"] > 0 and z["last"] and (rd - dt.date.fromisoformat(z["last"])).days > M.get("stale_days", 7)]
+    stale = [z for z in P if not z.get("hist") and z["pn"] > 0 and z["last"] and (rd - dt.date.fromisoformat(z["last"])).days > M.get("stale_days", 7)]
     staleU = defaultdict(int)
     for z in stale:
         staleU[z["v"]] += 1

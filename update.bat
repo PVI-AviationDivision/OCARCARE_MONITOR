@@ -6,8 +6,10 @@ set OCAR_DATA=%~dp0..\DuLieu
 echo ==============================================
 echo   OCARCARE MONITOR - Cap nhat bao cao hang ngay
 echo ==============================================
+rem ---- tim Python that (lenh "python" co the la loi tat Microsoft Store); tu_dong.py truyen OCAR_PY
 set PY=python
-where python >nul 2>nul || set PY=py
+python -c "import sys" >nul 2>nul || set PY=py
+if defined OCAR_PY set PY="%OCAR_PY%"
 
 rem ---- Den het 30/11/2026: cap nhat ca trang Sales Contest (dung chung du lieu DuLieu\; ket qua chot o DuLieu\input_chot)
 set CONTEST=

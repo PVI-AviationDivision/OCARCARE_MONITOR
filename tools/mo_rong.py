@@ -233,11 +233,12 @@ def load_boithuong(path, km, recs, M, unit_at):
     c_pol = _col(n2, "số đơn bh"); c_from = _col(n3, "từ"); c_fee = _col(n3, "phí net")
     U = defaultdict(lambda: dict(fee=0.0, pol=0, cl=0, est=0.0, paid=0.0, gd=0.0, done=0, early=0))
     start = {}
+    uname = {unit_key(m["v"]): m["v"] for m in M.values() if m.get("v")}
     def unit_of(pol, raw):
         b = pol2.get(pol)
         if b and M.get(b[0]):
             return unit_at(b[0], b[1]) or M[b[0]]["v"]
-        return raw
+        return uname.get(unit_key(raw), raw)        # 'BH PVI TP.HCM' → tên đơn vị trên Monitor
     for r in R[hi + 3:]:
         if not r or str(r[c_km] or "").strip().upper() != km:
             continue
